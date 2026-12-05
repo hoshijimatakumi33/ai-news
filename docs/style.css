@@ -1,0 +1,263 @@
+/* =========================================================
+   AI まいにちノート の見た目(スタイル)
+   - スマホ優先: まずスマホ向けに書き、画面が広いときだけ調整する
+   - 色は「CSS 変数」(--xxx)にまとめ、ダークモードでは変数だけ差し替える
+   ========================================================= */
+
+/* ----- 色や大きさの変数(ライトモード) ----- */
+:root {
+  --bg: #f6f7fb;            /* ページの背景 */
+  --card: #ffffff;          /* カードの背景 */
+  --text: #1f2430;          /* 文字 */
+  --muted: #5f6675;         /* 薄い文字(補足) */
+  --border: #e1e4ec;        /* 枠線 */
+  --accent: #3b6ef5;        /* アクセント色(選択中のタブなど) */
+  --accent-weak: #e8eefe;   /* アクセントの薄い色 */
+  --explain-bg: #fff8e1;    /* 「かんたん解説」の背景 */
+  --explain-border: #f2c14e;
+  --notice-bg: #fff3e0;     /* お知らせの背景 */
+  --star: #e6a700;          /* 星の色 */
+
+  /* バッジの色(文字色 / 背景色) */
+  --badge-official-fg: #1b6b2f;   --badge-official-bg: #dcf5e3;  /* 公式 = 緑 */
+  --badge-news-fg: #1f4fa8;       --badge-news-bg: #dde8fb;      /* ニュース = 青 */
+  --badge-community-fg: #4a5160;  --badge-community-bg: #e7e9ee; /* コミュニティ = 灰 */
+  --badge-paper-fg: #6a2fb0;      --badge-paper-bg: #efe3fb;     /* 論文 = 紫 */
+  --badge-unverified-fg: #a24a00; --badge-unverified-bg: #ffe5cc;/* 未確認 = オレンジ */
+  --badge-category-fg: #3d4452;   --badge-category-bg: #f0f1f5;  /* カテゴリー */
+
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(20, 30, 60, 0.08);
+}
+
+/* ----- ダークモード: OS の設定が「ダーク」のとき変数を差し替える ----- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161c;
+    --card: #1e2129;
+    --text: #e8eaf0;
+    --muted: #a3a9b7;
+    --border: #2f3440;
+    --accent: #7c9cff;
+    --accent-weak: #273256;
+    --explain-bg: #2f2a18;
+    --explain-border: #b8922e;
+    --notice-bg: #3a2a16;
+    --star: #ffcb3d;
+
+    --badge-official-fg: #8ee0a4;   --badge-official-bg: #1d3a26;
+    --badge-news-fg: #9cbcff;       --badge-news-bg: #1f2d4d;
+    --badge-community-fg: #c3c8d3;  --badge-community-bg: #2c313c;
+    --badge-paper-fg: #d2b0ff;      --badge-paper-bg: #36254f;
+    --badge-unverified-fg: #ffb877; --badge-unverified-bg: #4a2c12;
+    --badge-category-fg: #c9cedb;   --badge-category-bg: #2a2e38;
+
+    --shadow: none;
+  }
+}
+
+/* ----- 全体の基本設定 ----- */
+* { box-sizing: border-box; }  /* 幅の計算に枠線・余白を含める */
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  /* 外部フォントは使わず、端末に入っている日本語フォントを使う */
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+a { color: var(--accent); }
+
+button, select, input { font: inherit; color: inherit; }
+
+/* 画面には見せないが、読み上げソフトには読ませる文字 */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* コピーの予備処理で一瞬だけ使う、見えない入力欄 */
+.clipboard-helper { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
+
+/* ----- ヘッダー(画面上部に固定) ----- */
+.app-header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  max-width: 760px; margin: 0 auto;
+  padding: 10px 14px 6px;
+}
+
+.app-title { margin: 0; font-size: 1.15rem; letter-spacing: 0.02em; }
+
+.date-picker select {
+  padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg);
+  min-height: 40px;  /* 指でタップしやすい高さ */
+}
+
+/* ----- タブ(横にスクロールできる) ----- */
+.tabs {
+  display: flex; gap: 6px;
+  max-width: 760px; margin: 0 auto;
+  padding: 4px 10px 10px;
+  overflow-x: auto;              /* 入りきらないときは横スクロール */
+  scrollbar-width: none;         /* スクロールバーを隠す(Firefox) */
+}
+.tabs::-webkit-scrollbar { display: none; }  /* スクロールバーを隠す(Chrome/Safari) */
+
+.tab {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: transparent;
+  white-space: nowrap; cursor: pointer;
+  min-height: 38px;
+}
+.tab[aria-selected="true"] {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  font-weight: 700;
+}
+
+/* ----- メインの入れ物 ----- */
+.container { max-width: 760px; margin: 0 auto; padding: 12px 12px 32px; }
+
+.notice {
+  margin: 0 0 12px; padding: 10px 14px;
+  background: var(--notice-bg); border-radius: var(--radius);
+  font-size: 0.95rem;
+}
+
+/* ----- 絞り込み ----- */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 8px;
+}
+.filter-bar[hidden] { display: none; }
+.filter-item { display: flex; flex-direction: column; flex: 1 1 140px; }
+.filter-search { flex: 2 1 200px; }
+.filter-label { font-size: 0.8rem; color: var(--muted); }
+.filter-item select, .filter-item input {
+  padding: 8px 10px; min-height: 42px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--card);
+}
+
+.status { margin: 4px 2px 10px; color: var(--muted); font-size: 0.88rem; }
+
+.content { display: flex; flex-direction: column; gap: 12px; }
+
+/* ----- カード共通 ----- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.section-title { margin: 8px 2px 0; font-size: 1rem; color: var(--muted); }
+
+/* 今日のまとめ */
+.digest h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.digest-text { margin: 0; white-space: pre-line; } /* \n を改行として表示する */
+
+/* ----- 記事カード ----- */
+.article.is-read { opacity: 0.55; }  /* 読んだ記事は薄く表示 */
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+
+.badge {
+  display: inline-block;
+  padding: 1px 9px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 700; line-height: 1.7;
+}
+.badge-official   { color: var(--badge-official-fg);   background: var(--badge-official-bg); }
+.badge-news_ja    { color: var(--badge-news-fg);       background: var(--badge-news-bg); }
+.badge-community  { color: var(--badge-community-fg);  background: var(--badge-community-bg); }
+.badge-paper      { color: var(--badge-paper-fg);      background: var(--badge-paper-bg); }
+.badge-unverified { color: var(--badge-unverified-fg); background: var(--badge-unverified-bg); }
+.badge-category   { color: var(--badge-category-fg);   background: var(--badge-category-bg); font-weight: 400; }
+.badge-read       { color: var(--muted); background: transparent; border: 1px solid var(--border); font-weight: 400; }
+
+.importance { color: var(--star); font-size: 0.85rem; letter-spacing: 1px; }
+
+.article-title { margin: 2px 0 4px; font-size: 1.08rem; line-height: 1.5; }
+.article-subtitle { margin: 0 0 6px; color: var(--muted); font-size: 0.82rem; }
+
+.meta { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; }
+
+.summary { margin: 0 0 10px; }
+
+/* 「かんたん解説」は目立つように黄色い枠で囲む */
+.explain {
+  margin: 0 0 10px; padding: 10px 12px;
+  background: var(--explain-bg);
+  border-left: 4px solid var(--explain-border); border-radius: 8px;
+}
+.explain-label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 2px; }
+.explain p { margin: 0; }
+
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ボタン・リンクの見た目 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 7px 14px; min-height: 40px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); color: var(--text);
+  text-decoration: none; cursor: pointer;
+  font-size: 0.9rem;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-fav[aria-pressed="true"] { color: var(--star); border-color: var(--star); font-weight: 700; }
+
+.no-link { color: var(--muted); font-size: 0.85rem; }
+
+/* ----- 豆知識 ----- */
+.tip-term { margin: 0 0 4px; font-size: 1.05rem; }
+.tip-text { margin: 0; }
+
+/* ----- プロンプト ----- */
+.prompt-title { margin: 0 0 8px; font-size: 1.05rem; }
+.prompt-body {
+  margin: 0 0 10px; padding: 10px 12px;
+  background: var(--bg); border: 1px dashed var(--border); border-radius: 8px;
+  white-space: pre-wrap; word-break: break-word;  /* 長い文も折り返す */
+  font-family: inherit; font-size: 0.93rem;
+}
+
+/* ----- 何もないとき・エラー ----- */
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+.error { border-color: #d9534f; }
+
+/* ----- 下のお知らせ(トースト) ----- */
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+  background: rgba(30, 30, 40, 0.92); color: #fff;
+  padding: 8px 16px; border-radius: 999px; font-size: 0.9rem;
+  z-index: 20;
+}
+
+.app-footer {
+  max-width: 760px; margin: 0 auto; padding: 0 14px 28px;
+  color: var(--muted); font-size: 0.8rem;
+}
+
+/* ----- 画面が広いとき(タブレット・パソコン)だけの調整 ----- */
+@media (min-width: 640px) {
+  .app-title { font-size: 1.35rem; }
+  .container { padding-top: 18px; }
+  .card { padding: 16px 20px; }
+}

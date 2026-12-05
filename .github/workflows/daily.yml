@@ -1,0 +1,63 @@
+# 毎朝 AI ニュースを集めて、docs/data と state/ の変化をコミットするワークフロー
+name: daily-collect
+
+on:
+  schedule:
+    # cron は UTC(協定世界時)で書く。UTC 21:00 = 日本時間の翌朝 6:00
+    # (GitHub の混み具合によって、数分〜数十分遅れて始まることがある)
+    - cron: "0 21 * * *"
+  # Actions の画面の「Run workflow」ボタンから手動でも実行できるようにする
+  workflow_dispatch:
+
+# リポジトリへのプッシュ(書き込み)を許可する
+permissions:
+  contents: write
+
+# 同時に2つ動くと、コミットがぶつかったり seen.json が食い違ったりするので、1つずつ順番に実行する
+concurrency:
+  group: daily-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # リポジトリのファイルを取り出す。
+      # ref にブランチ名を指定して、特定のコミットではなく「ブランチの最新」を取り出す
+      # (コミット固定のままだと、後で push するときにブランチとして扱えず失敗することがある)
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+
+      # Python 3.13 を用意する
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # 必要なライブラリを入れる
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 収集する。API キーは Secrets から環境変数として渡す(ログには *** と伏せて表示される)
+      - name: Collect news
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python collect.py
+
+      # docs/data と state に変化があれば、github-actions[bot] としてコミットしてプッシュする
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data state
+          if git diff --staged --quiet; then
+            echo "変更がないのでコミットしません"
+          else
+            git commit -m "ニュースを更新 ($(TZ=Asia/Tokyo date +%Y-%m-%d))"
+            # 実行中に誰かが push していた場合に備えて、最新を取り込んでから push する
+            # (--rebase: 自分のコミットを最新の後ろに付け直すので、余計なマージコミットができない)
+            git pull --rebase
+            git push
+          fi

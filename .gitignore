@@ -1,0 +1,16 @@
+# ===== 秘密情報(絶対にコミットしない) =====
+.env
+.dev.vars
+*.pem
+
+# ===== Python が自動で作るファイル =====
+__pycache__/
+*.pyc
+
+# ===== 保存途中の一時ファイル(collect.py が書き込み中に作る) =====
+*.tmp
+
+# ===== Windows / エディタが自動で作るファイル =====
+Thumbs.db
+desktop.ini
+.vscode/

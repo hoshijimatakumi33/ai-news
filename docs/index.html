@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホで見たときに画面幅に合わせて表示するための設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- ダークモードとライトモードの両方に対応していることをブラウザに伝える -->
+  <meta name="color-scheme" content="light dark">
+  <!-- CSP(コンテンツ セキュリティ ポリシー): このサイト自身のファイル以外の
+       スクリプト・CSS・通信を読み込ませない。インラインの script や style 属性も動かなくなる -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'">
+  <meta name="description" content="AI の情報を毎日まとめて、やさしく解説するノート">
+  <title>AI まいにちノート</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== 上部(ヘッダー): アプリ名と日付の選択 ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="app-title">AI まいにちノート</h1>
+      <label class="date-picker">
+        <span class="visually-hidden">表示する日付</span>
+        <select id="date-select" aria-label="表示する日付"></select>
+      </label>
+    </div>
+
+    <!-- ===== タブ: 表示する内容を切り替える ===== -->
+    <nav class="tabs" role="tablist" aria-label="表示の切り替え">
+      <button type="button" class="tab" role="tab" data-tab="summary">まとめ</button>
+      <button type="button" class="tab" role="tab" data-tab="news">ニュース</button>
+      <button type="button" class="tab" role="tab" data-tab="community">うわさ・コミュニティ</button>
+      <button type="button" class="tab" role="tab" data-tab="paper">論文</button>
+      <button type="button" class="tab" role="tab" data-tab="tips">豆知識</button>
+      <button type="button" class="tab" role="tab" data-tab="prompts">プロンプト</button>
+      <button type="button" class="tab" role="tab" data-tab="favorites">お気に入り</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- AI 要約がない日のお知らせ(ai_used が false のときだけ表示) -->
+    <p id="no-ai-notice" class="notice" hidden>この日は AI 要約なしで記事だけを表示しています</p>
+
+    <!-- ===== 絞り込み: カテゴリーとキーワード検索(記事のタブでだけ表示) ===== -->
+    <section id="filter-bar" class="filter-bar" aria-label="記事の絞り込み">
+      <label class="filter-item">
+        <span class="filter-label">カテゴリー</span>
+        <select id="category-select">
+          <option value="">すべて</option>
+          <option value="モデル">モデル</option>
+          <option value="ツール・サービス">ツール・サービス</option>
+          <option value="使い方・プロンプト">使い方・プロンプト</option>
+          <option value="研究">研究</option>
+          <option value="業界・ビジネス">業界・ビジネス</option>
+          <option value="その他">その他</option>
+        </select>
+      </label>
+      <label class="filter-item filter-search">
+        <span class="filter-label">キーワード</span>
+        <input id="search-input" type="search" placeholder="タイトル・要約から探す" autocomplete="off">
+      </label>
+    </section>
+
+    <!-- 件数などの案内を出す場所 -->
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <!-- ===== ここに app.js がカードを並べる ===== -->
+    <div id="content" class="content"></div>
+  </main>
+
+  <footer class="app-footer">
+    <p>記事の内容は元記事で必ず確かめてください。「未確認」は噂やまだ確かめられていない情報です。</p>
+  </footer>
+
+  <!-- 画面下に一瞬出るお知らせ(「コピーしました」など) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
