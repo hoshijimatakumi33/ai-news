@@ -1,0 +1,263 @@
+{
+  "date": "2026-11-24",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "OpenAIが次世代AIでタンパク質設計に成功し、創薬への貢献を示しました。\nGoogle検索が個人のメール等と連携する「Personal Intelligence」を発表しました。\n生成AI導入に伴う日本企業へのサイバー攻撃が急増し、安全対策が重要視されています。\nGemini 4 Neonなど、安くて高性能な最新AIモデルの登場が話題になっています。\n業務の自動化やアマチュアによる新惑星発見など、身近なAI活用が進んでいます。",
+  "tips": [
+    {
+      "term": "Personal Intelligence（パーソナル・インテリジェンス）",
+      "explanation": "Gmailやカレンダーなど、自分が普段使っているデータと連携し、個人にぴったり合わせた回答をしてくれるAI機能のことです。"
+    },
+    {
+      "term": "AIエージェント",
+      "explanation": "人間が毎回細かく指示をしなくても、目標を与えるだけで自律的に調べて作業を進めてくれる賢いAIシステムのことです。"
+    },
+    {
+      "term": "フロンティアモデル",
+      "explanation": "業界で最先端の能力を持つ最高峰のAIモデルのことです。次世代のGPT-6やGemini 4などがこれに該当します。"
+    }
+  ],
+  "prompts": [
+    {
+      "title": "個人データと連携したタスク整理",
+      "prompt": "「私が最近作成したメモや関連するメールの情報を踏まえて、今週やるべきタスクを優先度順に整理して箇条書きで教えてください。」",
+      "explanation": "個人連携AI（Personal Intelligence等）を使う際、自分の文脈を整理して次にすべき行動を明確にするのに役立ちます。"
+    },
+    {
+      "title": "AIエージェント風の自律調査依頼",
+      "prompt": "「あなたは優秀なリサーチ助手です。○○（調べたいテーマ）について、最新動向・主な課題・具体的な解決策の3点に整理してレポートを作成してください。」",
+      "explanation": "AIに「役割」と「明確な出力形式」を与えることで、自分で考えて調査したかのような質の高い回答を引き出せます。"
+    },
+    {
+      "title": "AI利用の安全チェック",
+      "prompt": "「生成AIを業務で使う際に、情報漏洩やセキュリティ上のリスクを防ぐために気をつけるべき基本ルールを5つ教えてください。」",
+      "explanation": "AI導入によるセキュリティリスクが高まる中、安全にAIを使いこなすための注意点を初心者でも分かりやすく学べます。"
+    }
+  ],
+  "items": [
+    {
+      "id": "ac2f786b30f6d457",
+      "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+      "title_ja": "GPT-6モデルがタンパク質設計能力を実証",
+      "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-24T22:00:00+09:00",
+      "summary_ja": "OpenAIは、次世代モデルが高度な推論とコード生成を用いてタンパク質の構造や配列を設計できる能力を示したと発表しました。実験室での検証でも、複数の標的に対して実際に結合することが確認されました。創薬やバイオテクノロジー分野へのAI貢献が期待されます。",
+      "explanation": "AIが頭の中で考えた設計図をもとに、病気を治す薬の候補となるタンパク質を実際に作り出せる可能性が示されました。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 3
+    },
+    {
+      "id": "7758c04a629331bf",
+      "title": "Searching for distant planets with Astra",
+      "title_ja": "アマチュア天文学者がAIを活用して新たな太陽系外惑星の候補を発見",
+      "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-24T20:00:00+09:00",
+      "summary_ja": "OpenAIは、アマチュア天文学者がCodexやAstraなどのAIツールを使い、NASAの公開データから太陽系外惑星の候補を発見した事例を紹介しました。大量の天体観測データ解析をAIが強力に支援しました。専門の研究者でなくても科学的発見ができる時代を示しています。",
+      "explanation": "プロの研究者でなくても、AIの力を借りて宇宙の観測データから未知の惑星を見つけ出せるという夢のある活用事例です。",
+      "category": "使い方・プロンプト",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "7e14b56be6744308",
+      "title": "How Intentful uses dots to make more time for growth",
+      "title_ja": "Intentful社がAIエージェント「dot」を活用して成長のための時間を生み出す方法",
+      "url": "https://openai.com/business/customer-stories/intentful-dots",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-24T09:00:00+09:00",
+      "summary_ja": "マーケティング企業のIntentful社において、AIエージェント「dot」がウェブサイトのリサーチや提案書の作成を支援しています。さらにメッセージの確認や問題解決を自律的に行うことで業務効率化を実現しています。OpenAIが導入事例として公開しました。",
+      "explanation": "AIが調査や資料作りを先回りして手伝ってくれるため、人間がより創造的な仕事に集中できるようになります。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "a3c9028eefd69cfd",
+      "title": "Clay helps sales teams win with Codex and ChatGPT",
+      "title_ja": "Clay社がCodexとChatGPTを活用して営業チームの成果向上を支援",
+      "url": "https://openai.com/business/customer-stories/clay-plugins-openai",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-24T09:00:00+09:00",
+      "summary_ja": "データ統合プラットフォームのClayが、ChatGPTやCodexを活用して営業案件の調査や戦略立案を支援しています。高度なAIモデルが推論を行い、データを営業活動に直結させます。OpenAIが活用事例として紹介しています。",
+      "explanation": "営業に必要な企業リサーチなどをAIが自動で行ってくれるため、商談の準備がスムーズになります。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "89a905d5eae9fa3e",
+      "title": "How iFood scales coding agents across 15,000 repositories",
+      "title_ja": "iFood社が1万5000のリポジトリにわたりコーディングAIエージェントを展開した方法",
+      "url": "https://openai.com/business/customer-stories/ifood",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-24T09:00:00+09:00",
+      "summary_ja": "フードデリバリー大手のiFoodが、膨大なプログラム管理群（15,000リポジトリ）でAIコーディングエージェントを活用した事例です。大規模な開発環境にAIを導入する実践的な手法が語られています。OpenAIの公式事例として掲載されました。",
+      "explanation": "AIが大量のプログラム管理を手伝うことで、エンジニアの大幅な作業時間短縮につながります。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "d6fdac3c20f42b84",
+      "title": "A more tailored Google Search that’s uniquely yours",
+      "title_ja": "Google検索があなた専用にカスタマイズされた検索体験を提供へ",
+      "url": "https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/",
+      "source": "Google AI ブログ",
+      "source_type": "official",
+      "published": "2026-11-24T02:00:00+09:00",
+      "summary_ja": "Google検索に「Personal Intelligence」機能が追加される見込みです。Gmail、Googleドライブ、フォト、カレンダーなどと連携し、個人に合わせた検索結果を提供します。Google AIブログにて公開されました。",
+      "explanation": "自分のメールや写真、予定をAIが横断して把握し、自分だけに役立つ検索結果を瞬時に教えてくれます。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 3
+    },
+    {
+      "id": "10ef75306f1db512",
+      "title": "From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity",
+      "title_ja": "スペクトルから構造へ：Google Antigravity向け質量分析スキルで分子を特定",
+      "url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/",
+      "source": "Google DeepMind",
+      "source_type": "official",
+      "published": "2026-11-24T22:07:53+09:00",
+      "summary_ja": "Google DeepMindが、科学プラットフォーム「Google Antigravity」向けの分子特定機能を発表しました。タンデム質量分析データをAIが解釈することで、分子構造の特定を支援します。研究開発の効率化を目指しています。",
+      "explanation": "科学者が化合物を分析する手間をAIが肩代わりし、創薬や新素材の開発スピードが上がります。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "3ffa5c39e01e3431",
+      "title": "Finding faster quantum algorithms with agents and formal verification",
+      "title_ja": "AIエージェントと形式検証により、より高速な量子アルゴリズムを発見",
+      "url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/",
+      "source": "Google DeepMind",
+      "source_type": "official",
+      "published": "2026-11-24T01:59:40+09:00",
+      "summary_ja": "Google DeepMindの研究チームが、核融合や化学分野向けの量子アルゴリズムを改善するAI手法を発表しました。自律的なAIエージェントチームと厳密な検証を組み合わせ、計算を高速化します。科学技術計算のブレークスルーを目指しています。",
+      "explanation": "難解な量子計算の最適化をAIが担当することで、将来のクリーンエネルギーなどの研究が加速します。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "31c8cb3e3106b578",
+      "title": "日本企業へのサイバー攻撃が82％急増、生成AIが新たな弱点に - Forbes JAPAN",
+      "title_ja": "日本企業へのサイバー攻撃が82％急増、生成AIが新たな弱点に - Forbes JAPAN",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5Id1VicFVJQVlKekdFV0RKZzNwNGRlZVozM3hMT2g0am50MlFaR0JkUnpVSF9XSFVwdWlNSHkzSkxTT29WVWlqa1hocFdUb2VBU0N1T3ZBY3RxUQ?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-24T17:00:00+09:00",
+      "summary_ja": "日本企業を標的としたサイバー攻撃が前年比で82％急増していると報じられています。生成AIの急速な導入に伴い、セキュリティ上の新たな脆弱性が生じていることが要因とされています。企業側の安全対策の強化が急務となっています。",
+      "explanation": "AIは便利ですが、使い方やセキュリティを正しく管理しないと情報漏洩などの危険があるという警告です。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 3
+    },
+    {
+      "id": "fcc4f5a948b70902",
+      "title": "OpenAI Publishes Its Pretraining Perplexity History and Proposes Shared Development Limits",
+      "title_ja": "OpenAIが事前学習の推移データを公開し、AI開発の共通制限を提案か（Xで話題）",
+      "url": "https://x.com/merettm/status/2124549218995949967",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で、OpenAIの幹部が過去5年間のモデル評価指標（パープレキシティ）の推移を公開した論文が大きな話題となっています。AIの能力向上に対する業界共通の開発制限基準の導入を提唱していると伝えられています。サム・アルトマン氏らも言及しています。",
+      "explanation": "AIが暴走しないよう、業界全体で性能の測り方や安全基準を統一しようという議論が活発になっています。",
+      "category": "業界・ビジネス",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "e27b7b5dc520e573",
+      "title": "Frontier Model and Product Launches: Gemini 4 Neon, GPT-6.2 Sol, Claude Ship",
+      "title_ja": "Gemini 4 Neonなど最先端モデルの登場と性能比較（Xで話題）",
+      "url": "https://x.com/Google/status/2124967271814910183",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で、Googleの「Gemini 4 Neon」をはじめとする最新フロンティアAIモデルの話題が注目されています。各種ベンチマークで高いスコアを記録し、競合モデルよりもコストパフォーマンスが高いと話題になっています。ユーザーの乗り換え動向も報告されています。",
+      "explanation": "各社が競って高性能かつ低コストな新しいAIモデルを出しており、AIを使う際の選択肢が広がっています。",
+      "category": "モデル",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "40718baab14d75f4",
+      "title": "Looped Transformers and Open-Weight Releases",
+      "title_ja": "ループ型Transformer構造を採用した新モデル「GLM-5.4」が登場（Xで話題）",
+      "url": "https://x.com/Zai_org/status/2124811995912286352",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で、Z.aiによる初のループ型Transformerモデル「GLM-5.4」の公開が話題になっています。同じ層を繰り返し計算する仕組みで高い性能を実現したと主張されています。画像認識や動画生成、3D用途向けに調整されているとされています。",
+      "explanation": "AIの構造を工夫することで、巨大な計算リソースをかけずにより賢いAIを作る新しい試みです。",
+      "category": "モデル",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "1672075fb9d7214a",
+      "title": "Inference Infrastructure and Systems Research",
+      "title_ja": "AI推論インフラの最新研究と処理高速化の議論（Xで話題）",
+      "url": "https://x.com/vllm_project/status/2124783794112938241",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で、AIの応答速度やコストを改善するシステム研究の成果が注目を集めています。ストレージ（NVMe）を活用したメモリ節約手法や、各社の最新チップの性能比較について活発な議論が交わされています。大規模モデルを安く動かすための技術的進展です。",
+      "explanation": "AIを動かすサーバーの仕組みを改良することで、AIサービスの利用料金が下がり、返答も速くなる可能性があります。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 1
+    },
+    {
+      "id": "74ffd4b35040a614",
+      "title": "Evals, Security and AI for Math and Science",
+      "title_ja": "リーマン予想の証明議論や科学向けAIエージェントの成果（Xで話題）",
+      "url": "https://x.com/stablequan/status/2124536218352242951",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で、AIを活用した数学の難問「リーマン予想」の証明試行について、人間が理解できるかどうかの議論が白熱しています。またDeepMindのAIが量子回路の計算量を大幅に削減した事例も取り上げられています。AIが学術研究を切り拓く可能性が議論されています。",
+      "explanation": "AIが人間の最高峰の数学や科学の問題解決を手伝う時代が現実になりつつあります。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "4745ee1334e23e49",
+      "title": "Industry and Policy",
+      "title_ja": "NVIDIAのジェンスン・フアンCEO復帰に関する動向と政策（Xで話題）",
+      "url": "https://x.com/nvidianewsroom/status/2124865060397019480",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で、NVIDIAの取締役会がジェンスン・フアン氏の復帰を決定したとするニュースが大きな注目を浴びています。政府関係者の関与の噂や、株価の急騰、今後の議会証言など様々な情報が飛び交っています。AI業界の勢力図に影響する話題として拡散されています。",
+      "explanation": "AI半導体のトップ企業であるNVIDIAの経営を巡る動向は、AI業界全体の行方に直結します。",
+      "category": "業界・ビジネス",
+      "unverified": true,
+      "importance": 3
+    },
+    {
+      "id": "57c64446b50b67e9",
+      "title": "Top tweets (by engagement)",
+      "title_ja": "Xでエンゲージメントを集めたAI関連トップポストまとめ（Xで話題）",
+      "url": "https://x.com/ylecun/status/2124550037912920090",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-24T13:14:16+09:00",
+      "summary_ja": "X上で反響が大きかったAI関連の話題がまとめられています。NVIDIAのCEO動向やAIの安全性に関する議論、最新モデルのアップデートなどが含まれています。AIコミュニティで今何が関心を集めているかが示されています。",
+      "explanation": "いま世界中のAI専門家やファンがどんなニュースに一番注目しているかのトレンドが一覧で分かります。",
+      "category": "業界・ビジネス",
+      "unverified": true,
+      "importance": 1
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "date": "2026-11-25",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "NVIDIAが文章AIの仕組みを応用した新しい画像生成AIを無償公開し、大きな注目を集めています。\nAIアシスタントClaudeで作った画面やアプリがパソコンに直接保存して使えるよう進化しました。\nGoogleのGeminiがプロバスケットボールチームと提携し、スポーツ界でのAI活用が進んでいます。\n一方で、AIの普及に伴い「文章やアートの独自性をどう保つか」という現場の悩みも議論されています。\nまた、特定の専門知識をAIに追加で学ばせて業務特化させる技術の有効性も話題となりました。",
+  "tips": [
+    {
+      "term": "Artifacts（アーティファクツ）",
+      "explanation": "AI（Claude）との対話中に、作成したプログラムやデザイン、文書などを画面の脇に独立した成果物として表示・操作できる機能のことです。"
+    },
+    {
+      "term": "事後学習（ファインチューニング）",
+      "explanation": "すでに完成したAIに法律や医療などの専門データを追加で読み込ませ、特定分野の能力をさらに高める仕上げの学習のことです。"
+    },
+    {
+      "term": "オープンモデル",
+      "explanation": "AIの設計図や中身が一般に無料公開されており、誰でも自由に改造や研究、自分のPCでの実行ができるAIモデルのことです。"
+    }
+  ],
+  "prompts": [
+    {
+      "title": "AIっぽさを消して独自性のある文章にする",
+      "prompt": "以下の文章を読者に刺さる内容に書き直してください。一般的なAIが書くような教科書通りの表現を避け、具体的な実例や感情が伝わる表現を補補ってください。\n\n【対象の文章】\n（ここに自分の書いた文章を入力）",
+      "explanation": "「AI特有の無難な表現を避ける」と直接指示することで、読み手にとって魅力的で人間味のある文章に仕上げてくれます。"
+    },
+    {
+      "title": "難解なテーマをやさしい例え話で解説してもらう",
+      "prompt": "あなたは「初心者向けの優しいAI講師」です。AI学習を始めて2週間の私に向けて、専門用語を使わずに、日常の例え話を使って「モデルの事後学習」について解説してください。",
+      "explanation": "AIに「誰の立場か」「どんな教え方をするか」という役割を設定することで、初心者のレベルにぴったり合わせた分かりやすい回答が得られます。"
+    },
+    {
+      "title": "新しいサービスや企画のアイデア出し",
+      "prompt": "「地域イベントの集客を高めるアイデア」を5つ提案してください。コストがあまりかからず、最新のデジタル技術やAIを少し取り入れた現実的な案をお願いします。",
+      "explanation": "目的・条件（低コスト、現実的など）・出 traditional 力形式（5つ）を明確に指定することで、ブレインストーミングに役立つ具体的な案が手に入ります。"
+    }
+  ],
+  "items": [
+    {
+      "id": "0d108e7b71c40649",
+      "title": "How Gemini is changing the game for Golden State's organization and fans.",
+      "title_ja": "Google GeminiがNBAゴールデンステート・ウォリアーズと提携",
+      "url": "https://blog.google/products-and-platforms/products/gemini/gemini-golden-state/",
+      "source": "Google AI ブログ",
+      "source_type": "official",
+      "published": "2026-11-25T01:00:00+09:00",
+      "summary_ja": "GoogleはNBAのゴールデンステート・ウォリアーズやチェイス・センターと提携し、Geminiを活用したファン体験の提供を開始しました。アリーナの運営業務や観客向けサービスの向上にAIが導入されます。スポーツビジネスにおける生成AIの本格活用事例となります。",
+      "explanation": "スポーツ観戦の案内や会場サービスにAIが導入され、ファンがより便利で楽しい体験を受けられるようになります。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "69fbec9981f84b43",
+      "title": "Migrating our Messages API to Rust",
+      "title_ja": "Anthropic、Messages APIの基盤をRustへ移行",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "source": "Anthropic Engineering(非公式フィード)",
+      "source_type": "official",
+      "published": "2026-11-25T09:00:00+09:00",
+      "summary_ja": "Anthropicは、Claudeを提供するMessages APIのバックエンドを従来のPythonからRustへと移行したプロセスを公開しました。移行時の挙動の一致を確認するため、旧システムを判定基準として並行テストを行いました。システムの処理効率と信頼性の向上を図っています。",
+      "explanation": "AIサービスを支える裏側のプログラムをより速く安定した言語に作り替えたことで、AIの返答がより安定して届くようになります。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "df3be113c8aed13f",
+      "title": "Hill-climbing Inkling 2 Mini inference on one RTX PRO 6000",
+      "title_ja": "RTX PRO 6000 1枚でのInkling 2 Mini推論の最適化",
+      "url": "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-25T09:00:00+09:00",
+      "summary_ja": "Hugging Faceが公開した記事で、単一のRTX PRO 6000 GPU上でInkling 2 Miniモデルの推論を最適化する手法が紹介されています。GPUリソースを最大限に活かすチューニングについて解説されています。限られたハードウェアでのモデル実行効率を高める試みです。",
+      "explanation": "プロ向けのグラフィックボード1枚で賢いAIを無駄なくキビキビ動かすためのノウハウが解説されています。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "ee1a95dc9a3c3050",
+      "title": "NVIDIA、LLM方式の画像生成AI「Nemotron-Labs-Image」を無償公開 - PC Watch",
+      "title_ja": "NVIDIA、LLM方式の画像生成AI「Nemotron-Labs-Image」を無償公開",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE84LVVibGl2Ml9NYUZ0YW9mUXpsNmxRYXVFUHpWMlVsSHVvVERjblRFcXRYa0c2aW1rbFhHNi1LQ2FBVzV6RFFLaC14cnRWRm9PMW1NQ3lab3RWXzRFbDFvUWlHNA?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-25T17:00:00+09:00",
+      "summary_ja": "NVIDIAは、大規模言語モデル（LLM）の手法を取り入れた画像生成AI「Nemotron-Labs-Image」を無償で公開しました。従来の画像生成モデルとは異なるアプローチで高品質な画像出力を目指しています。研究者や開発者が自由に検証できるよう提供されています。",
+      "explanation": "文章を理解するAIの仕組みを使って画像を作る新しいAIが無料で公開され、誰でも高度な画像生成技術を研究できるようになりました。",
+      "category": "モデル",
+      "unverified": false,
+      "importance": 3
+    },
+    {
+      "id": "4e5bca5ebfee5cb5",
+      "title": "「アートは死んだ、人間が負けた」のか…生成ＡＩ登場が問い直す芸術・文化の「創造性」 - 読売新聞",
+      "title_ja": "「アートは死んだ、人間が負けた」のか…生成AI登場が問い直す芸術・文化の「創造性」",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE96MXRvalc4RFBuNXFuY2tLSzNROWhSSENPWjhMRnYwekl4NEF1SVZZaFowYnVtWEFqN043T00zbkE0cWV6bmM5c3FURGdrdTZSOVJxUUNfWDlzM1hOYTBQRXdIWHE?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-25T17:00:00+09:00",
+      "summary_ja": "読売新聞が、生成AIの急速な発展が芸術や文化、人間の「創造性」に与える影響について報じています。誰でも簡単に高品質な作品を作れる時代における人間の表現の価値が議論されています。クリエイターとAIの共存や著作権のあり方が問われています。",
+      "explanation": "AIが絵や音楽を簡単に作れるようになった今、「人間が作る意味とは何か」をみんなで考えるきっかけになる記事です。",
+      "category": "その他",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "d715eae89acd3961",
+      "title": "BtoBマーケター苦戦 「生成AIでマーケティングが難しくなった」4割弱、何が起きている？（1/3 ページ） - ITmedia",
+      "title_ja": "BtoBマーケター苦戦 「生成AIでマーケティングが難しくなった」4割弱、何が起きている？",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBiSm5iQmtsMlJ5N3I3QmlYLThpb3dIMTRhMFNjT0dZSW55TEwyaHRmb2hWQks2RnRpTmZEeEF5blA4cTNoWlJ3Z3I5WnhuYkMzUUNtdzZucHhsUmFyOE9iOG05Wjh5Y1UtcmR4UDdHT0Z4UQ?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-25T17:00:00+09:00",
+      "summary_ja": "ITmediaの報道によると、BtoB企業のマーケティング担当者の約4割が「生成AIによって業務が難しくなった」と感じています。AIによるコンテンツの氾濫や独自性の維持など、新たな課題に直面している実態が明らかになりました。AI導入が進む現場でのリアルな悩みが浮き彫りになっています。",
+      "explanation": "AIで記事や資料を誰でも作れるようになった結果、似たような情報が増えすぎて差別化に悩む企業が増えている現状がわかります。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "6a56bdafc4477f51",
+      "title": "Matrix Multiplication is Θ(n^2.25)",
+      "title_ja": "行列積の計算量に関する新たな理論的限界の議論",
+      "url": "https://raw.githubusercontent.com/openai/math/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf",
+      "source": "Lobsters: AI",
+      "source_type": "community",
+      "published": "2026-11-25T12:15:59+09:00",
+      "summary_ja": "技術コミュニティのLobstersにて、行列積の計算複雑性に関する議論が投稿されています。計算の効率性を表す理論的な限界値について技術者たちがコメントを交わしています。AIの学習や推論の基礎となる数学理論の話題です。",
+      "explanation": "AIの頭脳計算の基本である「かけ算」をどれだけ速く計算できるかという、コンピュータ科学の基礎理論の話題です。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 1
+    },
+    {
+      "id": "eb11072c6efb9dc5",
+      "title": "Frontier Models as Research Engines: VP ≠ VNP, Protein Design and 948 Kernel Bugs",
+      "title_ja": "フロンティアAIによる数学的難問の証明を巡る噂",
+      "url": "https://x.com/kimmonismus/status/2125131886271795290",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、AnthropicやOpenAIの内部モデルが計算複雑性理論の難問「VP ≠ VNP」を証明したとするコードや情報が流出し話題になっています。公式なプレスリリースは出されておらず、未確認の成果として議論が広がっています。真偽について専門家の間でも推測が飛び交っています。",
+      "explanation": "AIが人間でも解けなかった超難解な数学の謎を解いたかもしれないという、信憑性は未確認ながら夢のある噂です。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "147439d85d03e31d",
+      "title": "Gemini 4 Neon Rollout and Frontier Model Moves",
+      "title_ja": "Gemini 4 Neonの急拡大とモデル競争の進展",
+      "url": "https://x.com/sundarpichai/status/2125311868168515603",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、Googleの最新モデルとされる「Gemini 4 Neon」のAPI利用量が初日記録を更新したことが話題になっています。Workspaceアプリへの導入や、他社検索サービスでの大量利用も報告されています。開発者向けツールの一般提供も進んでいるとされています。",
+      "explanation": "Googleの新しい高性能AIが仕事用のアプリなどに一気に広まり、日常業務でより賢いAIを使える場面が増えそうです。",
+      "category": "モデル",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "c203cea6881460a6",
+      "title": "Evals and Measurement Disputes",
+      "title_ja": "AIモデルの評価環境によるスコアやコストの変動問題",
+      "url": "https://x.com/ArtificialAnlys/status/2125069725977968935",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、評価する実行環境（ハーネス）の違いによって同一AIのテスト成績や処理費用が大きく変動する問題が議論されています。環境によってモデルの回答スタイルが変わり、比較が難しくなる現象が報告されています。共通の知能測定基準をどう作るかが焦点となっています。",
+      "explanation": "テストのやり方によってAIの成績や料金が大きく変わってしまうため、「どのAIが一番優秀か」を公平に比べる難しさが指摘されています。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 1
+    },
+    {
+      "id": "56157cd50987c905",
+      "title": "Open-Weight Post-Training and Training Research",
+      "title_ja": "オープンモデルの事後学習による専門性能向上",
+      "url": "https://x.com/amiruci/status/2125267897606099436",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、法律分野に特化した追加学習によってオープンなAIモデルが最先端モデルを超える成績を出したという報告が話題です。あわせて、効率的な推論を行わせる工夫や強化学習環境の公開も共有されています。特定の業務に特化したAI開発の有効性が注目されています。",
+      "explanation": "公開されているAIに専門知識を追加で学ばせることで、特定の仕事（法律など）で超有名AI以上の力を発揮できることが示されています。",
+      "category": "使い方・プロンプト",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "0c752685bbc25d9d",
+      "title": "Agent Platforms, Safety and Systems",
+      "title_ja": "Claude Artifactsのデスクトップアプリ化とMCP機能強化",
+      "url": "https://x.com/ClaudeDevs/status/2125315491522650299",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、Claudeで作成したArtifactsがデスクトップアプリとして直接インストール可能になったことが話題になっています。また、外部ツールと連携するMCP機能が強化され、長時間の処理やファイル連携に対応したとされています。あわせて安全検証の実験結果も報告されています。",
+      "explanation": "Claudeに作ってもらったミニアプリをパソコンの通常アプリのように保存して通知を受け取れるなど、使い勝手が大幅に向上します。",
+      "category": "ツール・サービス",
+      "unverified": true,
+      "importance": 3
+    },
+    {
+      "id": "760da09be5b437cd",
+      "title": "Industry and Policy",
+      "title_ja": "NVIDIAを巡る米議会の動向と中国AI界の動き",
+      "url": "https://x.com/ChinaSelect/status/2125006831789478039",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、NVIDIAのジェンスン・フアンCEOの動向に関して米議会委員会が質問を予定しているという報道が話題になっています。また、中国の主要なAIイベントを率いてきた高官に対する調査の動きなども伝えられています。米中間のAIサプライチェーンと規制に関する関心が高まっています。",
+      "explanation": "AIチップの供給や安全保障を巡る政治の動きであり、将来のAI製品の価格や流通に影響する可能性があります。",
+      "category": "業界・ビジネス",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "f368a2139b92ce77",
+      "title": "Top tweets (by engagement)",
+      "title_ja": "Xで注目を集めたAI関連トレンドまとめ",
+      "url": "https://x.com/ClaudeDevs/status/2125289794871963935",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-25T13:29:07+09:00",
+      "summary_ja": "X上では、Claude Artifactsのデスクトップアプリ化や新モデルの利用記録更新が大きな反響を呼びました。また、AIによる科学的発見やセキュリティ脆弱性の自動検出に関する投稿も上位にランクインしています。コミュニティの関心が実用機能と先端研究の双方に集まっています。",
+      "explanation": "現在ユーザーや研究者が一番盛り上がっているトピックが一覧でわかり、業界のトレンドをすばやく掴むことができます。",
+      "category": "その他",
+      "unverified": true,
+      "importance": 1
+    }
+  ]
+}

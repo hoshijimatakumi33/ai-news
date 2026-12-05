@@ -1,0 +1,207 @@
+{
+  "date": "2026-11-26",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "最新の高性能AIモデルが次々と登場し、難解な数学の問題を解き明かすなどAIの技術進化が加速しています。\n一方で、選挙ポスターの顔画像加工トラブルなど、現実社会におけるAI活用のルール作りが急務となっています。\n技術面では、複数のAIがチームのように連携して作業を進める「マルチエージェント」が注目を集めています。\nビジネス現場でも、AIを相棒としてフル活用し、一人で大きな成果を上げる新しい働き方が広がっています。\nAIは単なる便利なツールを超えて、私たちの社会ルールや働き方を大きく変える段階に入っています。",
+  "tips": [
+    {
+      "term": "マルチエージェント",
+      "explanation": "得意分野が異なる複数のAIがチームを組み、お互いに役割分担や相談をしながら複雑な作業をこなす仕組みのことです。"
+    },
+    {
+      "term": "オープンモデル",
+      "explanation": "設計図やプログラムが公開されており、誰でも自分のパソコンにダウンロードして自由に改良・利用ができるAIのことです。"
+    },
+    {
+      "term": "AIガバナンス",
+      "explanation": "AIが人間に危害を加えたり悪用されたりしないよう、開発や利用に関するルールや監視の仕組みを整える取り組みのことです。"
+    }
+  ],
+  "prompts": [
+    {
+      "title": "条件に合わせた旅行プランの作成",
+      "prompt": "以下の条件で3泊4日の旅行プランを提案してください。\n【目的地】京都\n【対象】7歳の子どもを含む家族\n【希望】混雑を避けた穴場スポット、短めの移動時間、体験型アクティビティ中心",
+      "explanation": "「一緒に行く人」や「避けたいこと」「希望の体験」などの具体的な条件を与えることで、AIが一般的すぎない自分専用の最適なプランを提案してくれます。"
+    },
+    {
+      "title": "複数の視点でアイデア出し（一人会議）",
+      "prompt": "カフェの集客アイデアを考えています。あなたの中に「マーケター」「女子高生」「ベテラン店主」の3人を呼び出し、それぞれの立場から意見を出して対話させてください。",
+      "explanation": "AIに複数の役割（ペルソナ）を与えて議論させることで、自分一人では思いつけない多角的なアイデアや視点を一度に手に入れることができます。"
+    },
+    {
+      "title": "難しいニュースの初心者向け解説",
+      "prompt": "以下の文章をAI初心者にもわかるように、大事なポイントを3つの箇条書きで要約してください。難しい言葉があれば簡単な説明を添えてください。\n\n【ここにニュース文章を貼り付け】",
+      "explanation": "対象読者（初心者）と出力形式（3つの箇条書き＋用語解説）を具体的に指定することで、難解なニュースも一瞬で理解しやすい文章に変換してもらえます。"
+    }
+  ],
+  "items": [
+    {
+      "id": "a734da9d3a1d8760",
+      "title": "Introducing the llama.cpp benchmark dashboard for AMD Ryzen and Radeon",
+      "title_ja": "AMD RyzenとRadeon向け「llama.cpp」性能測定ダッシュボードの公開",
+      "url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-26T20:37:17+09:00",
+      "summary_ja": "Hugging Faceが、AMD製のCPUやGPU向けに人気推論ツール「llama.cpp」の動作性能を比較できるベンチマークダッシュボードを公開しました。手持ちのPC環境でAIがどの程度快適に動くかを簡単に確認できます。",
+      "explanation": "自分のパソコン（AMD製パーツ）でAIがどれくらいサクサク動くかをチェックできるツールです。高価なクラウドを使わずに手元のPCでAIを動かしたい人に役立ちます。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "819f2bb8e324e5e7",
+      "title": "Swarms, Flocks, Gangs: How to build, train, and evaluate multi-agent systems",
+      "title_ja": "複数AIの連携システム（マルチエージェント）の構築・訓練・評価ガイド",
+      "url": "https://huggingface.co/blog/training-swarms",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-26T09:00:00+09:00",
+      "summary_ja": "Hugging Faceが、複数のAIがチームのように連携して複雑なタスクをこなす「マルチエージェントシステム」の作り方と評価手法を解説しました。単一のAIでは解けない難問を役割分担で解決する実践的なノウハウが提供されています。",
+      "explanation": "「調べる係」「書く係」のように複数のAIをチームとして働かせる最新の仕組みの入門書です。一人では難しい高度な仕事をAI同士が協力して自動で終わらせてくれるようになります。",
+      "category": "使い方・プロンプト",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "9f4ac5ba89642fd1",
+      "title": "旅行会社に残る価値は？ 生成AIに「旅の相談」が当たり前の今、業界の生存戦略（1/3 ページ） - ITmedia",
+      "title_ja": "旅行会社に残る価値は？ 生成AIに「旅の相談」が当たり前の今、業界の生存戦略",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5zUGNscC1yd3l1WHNyNU1iNzF6a0oteTVtTm9Fc2FkTU5SYTE0aVFKWHRyT0hJZ3VQMzJQVWp2Tjc1VXRtbzc5OU81aWN3YTVFWVhrNWRwUEJ4NXVsQTN5cldxNFVZcWNQTGFKNVJvcGdIQQ?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-26T17:00:00+09:00",
+      "summary_ja": "生成AIが旅程の提案や情報収集を瞬時にこなす時代において、旅行会社が提供できる独自の価値について考察した記事です。単なる手配作業を超えて、人間ならではの付加価値をどう創出するかが問われています。",
+      "explanation": "旅行の計画をAIに相談できるようになった今、人間の旅行代理店がどう生き残るかを論じています。AIが得意な作業と、人間にしかできないサービスの住み分けを考える良い例です。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "f2026aba8b3a3736",
+      "title": "生成ＡＩで選挙ポスター「あくまでイメージ」、候補者と異なる顔に有権者「本人かと」…公選法で禁止されずルール作り急務 - 読売新聞",
+      "title_ja": "生成AIで選挙ポスター「あくまでイメージ」、本人と異なる顔に有権者困惑 ルール作り急務",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9uUDR5VDBXX2czZ3BYVTJfRGd6UmNvVFVib0JBcWp5eTZ1VmJBMF9wc01IVGVqU2xNaTQyWTBlM1lONE1UVmtYdlRiaU5qX040Zm1EdlVXQWphTTBsUHdnNE0xSzdBZw?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-26T17:00:00+09:00",
+      "summary_ja": "選挙ポスターに生成AIで加工した候補者本人の顔とは大きく異なる画像が使われ、有権者から困惑の声が上がっています。現行の公職選挙法には直接の禁止規定がないため、政治におけるAI活用のルール整備が急務とされています。",
+      "explanation": "選挙ポスターで「実物と違うAI美化画像」が使われて問題視されているニュースです。現実社会の身近な場面で、AI利用のルール作りが必要になっていることが実感できます。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "4bcddbc934fae311",
+      "title": "「人間に指示を出すより楽」生成AIを“パシリにして”25歳で年収2000万円、Geminiの勧めでタイに移住…若き女性経営者が“従業員を雇わないワケ” - 文春オンライン",
+      "title_ja": "「人間に指示を出すより楽」生成AIを活用して年収2000万円を達成した若き経営者",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE56cjE2TXFnemNTWmtvZHJZTkJSNnRObXZUblk0Y2R2SmVTUkpzemRrcDZuMHFmRXpxZ1BOckZiOHdMM1lwYmRjQXAxbw?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-26T17:00:00+09:00",
+      "summary_ja": "従業員を雇わずに生成AIをアシスタントとしてフル活用し、25歳で年収2000万円を達成した女性経営者の事例が紹介されています。AIへの的確な指示出しにより、一人で効率的にビジネスを回す新たな働き方が注目されています。",
+      "explanation": "AIを優秀な部下のように使いこなして、一人で大きな成果を上げている実践例です。AIを使いこなすと個人の仕事効率が劇的に高まることを具体的に教えてくれます。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "4bb5105ab78c9cf7",
+      "title": "AI-Generated Math Results: Matmul Exponent, Factoring and Lean Proofs",
+      "title_ja": "AIが生成した数学的成果：計算量の境界や形式的証明を巡る議論",
+      "url": "https://x.com/SebastienBubeck/status/2125402576145572334",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "OpenAIのモデルが行列乗算の計算限界など未解決の難問に対する数学的証明を導き出したとする主張がXで話題になっています。一部の数学者からは驚きをもって迎えられる一方、証明の厳密性についての検証が続いています。",
+      "explanation": "AIが人間でも解けなかった高度な数学の謎を解いたかもしれないという話題です。AIが単なる文章作成だけでなく、学問の最先端の発見を後押しする可能性を示しています。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "0314f7f98c358683",
+      "title": "Frontier Model Competition: Gemini 4 Neon, Fable 5.2, GPT-6.2 Astra",
+      "title_ja": "最先端AIモデルの競争激化：Gemini 4 Neon、Fable 5.2、GPT-6.2 Astra",
+      "url": "https://x.com/AravSrinivas/status/2125458638823379123",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "主要AI企業が開発する次世代モデル同士の激しい性能争いがXで大きな話題となっています。Gemini 4 Neonの急激な利用拡大が報告される一方で、各モデルの安定性や挙動に関する開発者のリアルな感想が交わされています。",
+      "explanation": "GoogleやOpenAIなどのトップ企業が最新AIの性能を競い合っている状況のまとめです。各社が競い合うことで、より賢く使いやすいAIがどんどん登場するメリットがあります。",
+      "category": "モデル",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "a2ffdd2147b2ae3b",
+      "title": "Independent Evals and the Pretraining Loss Debate",
+      "title_ja": "AIモデルの学習効率の測定とロボット制御シミュレーション評価",
+      "url": "https://x.com/METR_Evals/status/2125372372039741753",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "AIの賢さの指標である「学習損失（ロス）」が急速に改善しているというデータや、AIでヒューマノイドロボットを動かすテスト結果がXで話題になっています。測定基準の妥当性を巡る専門家の議論も紹介されています。",
+      "explanation": "AIがどれだけ効率よく知識を身につけているか、またその知能でロボットを動かせるかを試す研究の話題です。AIの知能向上とロボット連携の進化スピードを把握できます。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 1
+    },
+    {
+      "id": "edae8c4e58e2baf3",
+      "title": "Open Models, Architectures and Research",
+      "title_ja": "オープンモデルとアーキテクチャの最新研究動向",
+      "url": "https://x.com/tinkerapi/status/2125381230388715931",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "X上では、少ない計算量で動作する新しいモデル「Inkling 2 Mini」の無料提供や、その構造についての分析が話題になっています。また、文書読み取りに特化した小型オープンモデルの登場なども注目を集めています。コミュニティではモデルを効率的に動かす手法についての議論が活発です。",
+      "explanation": "巨大なAIを小さく扱いやすく動かす工夫が進んでおり、高価なパソコンがなくても高度なAIを手軽に試せる環境が広がりつつあります。",
+      "category": "モデル",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "a22c6f74e4bb1583",
+      "title": "Infrastructure, Inference and Agent Systems",
+      "title_ja": "AIインフラの性能競争とClaude APIのRust移行",
+      "url": "https://x.com/SemiAnalysis_/status/2125658708357128703",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "X上では、AmazonやAMDの最新AIチップが優れた費用対効果を示したという検証が話題になっています。また、Anthropicが運営するClaudeのAPI基盤をPythonからRust言語へ移行したことや、新型GPUの納期の長期化も注目されています。AIを動かす裏側のインフラ競争が激化しています。",
+      "explanation": "AIを動かすサーバーやプログラムを高速化・低コスト化する動きで、将来的にユーザーがAIをより安く、素早く使えるようになることが期待されます。",
+      "category": "業界・ビジネス",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "7bbb77d42ed54f0b",
+      "title": "Safety, Governance and Industry",
+      "title_ja": "AIの安全性研究と自律ガバナンスを巡る議論",
+      "url": "https://x.com/AnthropicAI/status/2125365268381929637",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "X上では、Anthropicの研究者がAI内部の「ニューロン」の働きを可視化して有害出力を防ぐ手法を発表し話題になっています。一方で、人間による監視なしにAIが次のAIを開発することの是非について、各社首脳の間で議論が起きています。マイクロソフトのAI行動規範なども注目されています。",
+      "explanation": "AIが勝手に暴走しないよう、中身の仕組みを解明して安全に使うためのルール作りが進められています。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 2
+    },
+    {
+      "id": "5dc1e61f2e27bf66",
+      "title": "Top tweets (by engagement)",
+      "title_ja": "SNSで反響を呼んだAI関連の注目トピック",
+      "url": "https://x.com/trq212/status/2125675533761671405",
+      "source": "AINews(X の話題まとめ)",
+      "source_type": "x",
+      "published": "2026-11-26T07:23:41+09:00",
+      "summary_ja": "X上で特にエンゲージメントが高かった話題として、主要研究者の移籍やAIガバナンスに関する反論が注目を集めました。また、Claude APIのシステム書き換えやAIの内部解釈性に関する技術報告も広く拡散されています。業界のキーパーソンの発言に高い関心が集まっています。",
+      "explanation": "AI業界で今まさに議論されているホットな噂や開発現場の裏側の動きをひと目で把握できます。",
+      "category": "その他",
+      "unverified": true,
+      "importance": 1
+    }
+  ]
+}

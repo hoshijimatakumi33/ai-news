@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-27",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "この日の記事は 3 件です。",
+  "tips": [],
+  "prompts": [],
+  "items": [
+    {
+      "id": "c2bd7953104652e4",
+      "title": "Taking Trainium3 to the Track: Generating Videos with LTX-2.5",
+      "title_ja": "専用チップ「Trainium3」で動画生成モデルLTX-2.5を動かす実践検証",
+      "url": "https://huggingface.co/blog/video-trainium3",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-27T09:00:00+09:00",
+      "summary_ja": "Hugging Faceは、AWSの独自AI半導体「Trainium3」上で動画生成モデル「LTX-2.5」を動作させる検証記事を公開しました。高性能な専用チップを用いた効率的な動画生成パイプラインについて解説されています。",
+      "explanation": "最新のAI用チップを使って、動画を効率よく作る実験の紹介です。高負荷な動画生成AIがより手軽に速く動くようになることが期待されます。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "df8723b5af174712",
+      "title": "NVIDIAが画像生成AI「Nemotron-Labs-Image-30B-A3B」を公開、拡散モデルではなく自己回帰モデルを採用しハーネスと組み合わせてGPT-Image-2超えを達成 - GIGAZINE",
+      "title_ja": "NVIDIAが画像生成AI「Nemotron-Labs-Image-30B-A3B」を公開、自己回帰モデルを採用",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1TV0c0bmdyTW9KTkZiZGVWMGlSVGlSMnRQdkNsMy05RkRyMzNCMUdUOTVDZUh2NzdVUGc0QmRSM3pNcTJMbld6Y2EwMDZUUVFTclNmM1hwcTZXMlF3dF9IbFhMZlV6RGVqTEtfTDJGdmg?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-27T12:40:00+09:00",
+      "summary_ja": "NVIDIAが新しい画像生成AIモデルを公開しました。現在の主流である拡散モデルではなく文章生成と同じ自己回帰モデルを採用し、競合するトップモデルを超える高品質な画像生成を達成したとされています。",
+      "explanation": "これまでの画像生成AIとは異なる「文章を作るような仕組み」で作られた新しい画像生成AIです。画像のクオリティや指示通りの表現力が一段と向上することが期待されます。",
+      "category": "モデル",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "b5c8b91e1aaabbb8",
+      "title": "生成AI登場で人員増えた部門、減った部門は？ デロイト調査 - ITmedia",
+      "title_ja": "生成AI登場で人員増えた部門、減った部門は？ デロイト調査",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5pRFMzRkFadkx6QzZMQzBYcjZhLWRxaFJmWTU2cDBUaUpLSElQdWwwRmNoMFEtMmJxMy1lbWdaUElzLXhSREY2VGVKRnFRTF9yckpjWXJ3SU1KTEpvMGNUdkhuWXhndjRsem5aWA?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-27T08:00:00+09:00",
+      "summary_ja": "デロイトが実施した調査により、生成AIの本格導入に伴って企業のどの部門で人員が増加し、どの部門で減少したかの実態が明らかになりました。業務自動化の影響が職種によって大きく分かれています。",
+      "explanation": "AI導入によって実際の職場で雇用がどう変わったかを調べたデータです。今後どのようなスキルや仕事の需要が増えるのかを知る目安になります。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    }
+  ]
+}

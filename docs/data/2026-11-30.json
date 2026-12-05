@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-30",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "【1】OpenAIが、急速に賢くなるAIを人間が安全に管理し続けるための業界共通ルールを提案しました。【2】学生の利用実態調査では、競合がいる中でも依然として「ChatGPT」が一強の人気を維持しています。【3】顧客の動きに合わせてAIが柔軟にWeb接客を行う「AIエージェント」の企業向け導入が進んでいます。【4】Mistral AIが、画像・動画・文章をまとめて高速処理できる軽量モデル「Clipstral」を公開しました。【5】クラウドを介さず端末上でAIを直接動かす「エッジAI」など、より身近で効率的な活用研究も加速しています。",
+  "tips": [
+    {
+      "term": "AIエージェント",
+      "explanation": "指示されたことだけでなく、自分で目標を理解して周囲の状況を把握しながら、自律的に次の行動を考えて実行してくれる賢いAIアシスタントのことです。"
+    },
+    {
+      "term": "マルチモーダル",
+      "explanation": "テキスト（文字）だけでなく、画像や動画、音声など複数の異なる種類のデータを同時に理解したり扱ったりできるAIの性質を指します。"
+    },
+    {
+      "term": "エッジAI",
+      "explanation": "巨大なインターネット上のサーバー（クラウド）ではなく、スマートフォンや小型機器など手元の端末（エッジ）の中で直接計算して動作するAIのことです。"
+    }
+  ],
+  "prompts": [
+    {
+      "title": "主要な生成AIの特徴と使い分けを学ぶ",
+      "prompt": "生成AIを使い始めて2週間の初心者です。現在有名な「ChatGPT」「Gemini」「Claude」の3つの違いを、それぞれの得意分野や向いている用途がわかるように、表形式で初心者向けにわかりやすく比較してください。",
+      "explanation": "複数の選択肢を比較する際、対象を絞って「初心者向け」「表形式」と出力フォーマットを指定することで、違いが一目で理解できる整理された回答が得られます。"
+    },
+    {
+      "title": "AIを使った業務改善のアイデア出し",
+      "prompt": "私は小規模なチームでWebサイトの運営とカスタマーサポートを担当しています。最新のAIエージェント技術を活用して、利用者の満足度を高めたり業務を効率化したりするための具体的なアイデアを3つ提案してください。",
+      "explanation": "自分の現在の役割（小規模チーム、Web運営など）と求めるアイデアの数を明確に伝えることで、抽象論ではなく実用性の高い提案を引き出すことができます。"
+    },
+    {
+      "title": "難しいIT用語を小学生向けに言い換えてもらう",
+      "prompt": "「エッジAI」という用語の意味を、AI初心者でも直感的に理解できるように、小学生でもわかる身近な例え話を使って3行以内で説明してください。",
+      "explanation": "対象読者のレベル（小学生）や文字数制限（3行以内）を設けることで、専門用語が並ぶ難解な説明を排除し、本質だけをシンプルに理解できる解説を作らせることができます。"
+    }
+  ],
+  "items": [
+    {
+      "id": "c342853d324ffd16",
+      "title": "Netomi unlocks the agentic web for the enterprise",
+      "title_ja": "Netomiが企業向けにAIエージェントを活用したWeb体験を提供",
+      "url": "https://openai.com/business/customer-stories/netomi-2026",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-30T17:00:00+09:00",
+      "summary_ja": "Netomiは、OpenAIの最先端AIを活用して顧客ごとにWeb体験をパーソナライズする「Agentic Digital Experience Studio」を発表しました。利用者がサイトを巡る動きに合わせて、AIが柔軟に最適なサポートを提供します。",
+      "explanation": "AIが自分で考えて手助けしてくれる「エージェント」技術により、企業のサイトを訪れた人に合わせた親切な案内ができるようになります。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "ed36a6f663ddfbb0",
+      "title": "People must remain in control of the future",
+      "title_ja": "人間が未来の主導権を握り続けるために：OpenAIが共有安全基準を提案",
+      "url": "https://openai.com/index/people-must-remain-in-control-of-the-future",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-30T09:00:00+09:00",
+      "summary_ja": "OpenAIは、AIが急速に進化しても人間が主導権を握り続けられるよう、業界全体で共有すべき安全基準のたたき台を提案しました。より賢いAIが登場した際のリスクを防ぐためのルール作りを呼びかけています。",
+      "explanation": "AIが人間以上に賢くなっても人間が安全にコントロールできるよう、みんなで守るべき共通ルールを決めようという提案です。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 3
+    },
+    {
+      "id": "a435f3dde9cf1dba",
+      "title": "Smart Biz iT builds a cyber coach for small businesses with dots",
+      "title_ja": "Smart Biz iTが小規模企業向けにAIを活用したサイバーコーチを構築",
+      "url": "https://openai.com/business/customer-stories/smart-biz-it-dots",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-30T09:00:00+09:00",
+      "summary_ja": "Smart Biz iTは、OpenAIの技術を活用してタスクの管理やセキュリティ上の問題を検知するAIツールを構築しました。これにより、少人数のチームでも顧客対応を行いながらセキュリティ対策を進められるようになっています。",
+      "explanation": "人手が足りない小さな会社でも、AIが優秀なアシスタントのように仕事の管理や安全チェックを手伝ってくれる実例です。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "47bb3376ffa7931e",
+      "title": "Introducing Mistral Multimodal Embed",
+      "title_ja": "Mistral AIがマルチモーダル埋め込みモデル「Clipstral」を発表",
+      "url": "https://mistral.ai/news/mistral-multimodal-embed",
+      "source": "Mistral AI(非公式フィード)",
+      "source_type": "official",
+      "published": "2026-11-30T21:00:18+09:00",
+      "summary_ja": "Mistral AIは、画像や動画、多言語のテキストをひとまとめに扱えるオープンな埋め込みモデル「Clipstral」を発表しました。12億パラメータと軽量で、高速かつ柔軟にシステムへ組み込むことができます。",
+      "explanation": "文章だけでなく画像や動画もAIにまとめて理解させることができる技術で、高度な画像検索システムなどを簡単に作れるようになります。",
+      "category": "モデル",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "08fba4038b5b168c",
+      "title": "AutoFA: Towards Targeted AI Improvement",
+      "title_ja": "AutoFA：AIモデルのピンポイントな性能向上に向けて",
+      "url": "https://huggingface.co/blog/nvidia/autofa",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-30T22:56:10+09:00",
+      "summary_ja": "Hugging Faceが公式ブログで「AutoFA」に関する記事を公開しました。AIモデルが抱える特定の課題に対して、狙いを絞って効率よく改善を行うためのアプローチが解説されています。",
+      "explanation": "AIを全体的に作り直すのではなく、苦手な部分だけをピンポイントで効率よく賢くするための技術的な工夫です。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "6852b0c2f6764cdd",
+      "title": "Edge AI in wonderland",
+      "title_ja": "不思議の国のエッジAI",
+      "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-30T20:16:32+09:00",
+      "summary_ja": "Hugging Faceが端末側でAIを動かす「エッジAI」に関する公式ブログ記事を公開しました。クラウドを介さず小型端末上でAIを直接処理する技術や可能性についてまとめられています。",
+      "explanation": "遠くの巨大なサーバーを使わず、手元のスマホや小さな機械の中で直接AIを動かすことで、素早く安全にAIを使う技術の解説です。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "cea16b66d4cb4ba1",
+      "title": "週刊生成AI with AWS – 2026年11月23日週 - Amazon Web Services (AWS)",
+      "title_ja": "週刊生成AI with AWS – 2026年11月23日週",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1sZUhzNklSZ25fT2pET3NOZ25rQ1pfRmN5NTZvMENDd1hHZ0IwV1laVHpUU2VZZzF5MWUxeHBPT1pzMWV4VERfeHg0bEdjWkd6ZTBPNFVIdGNDZnNzZENJb3ZXSzQxSnpIT3pv?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-30T16:31:34+09:00",
+      "summary_ja": "Amazon Web Services（AWS）における生成AI関連の最新アップデート情報をまとめた週刊ニュースです。AWS上で利用できる生成AIの新機能や活用事例などが紹介されています。",
+      "explanation": "Amazonのクラウドサービスで生成AIを使いたい人向けに、最近追加された便利な新機能や変更点をまとめて確認できる記事です。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 1
+    },
+    {
+      "id": "ad2935ff11f57710",
+      "title": "学生が最もよく使う生成AI、「ChatGPT一強」続く GeminiやClaudeの利用率は？ - Yahoo!ニュース",
+      "title_ja": "学生が最もよく使う生成AI、「ChatGPT一強」続く GeminiやClaudeの利用率は？",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE03M09zUWp3UjhuOVpYMlZmcHlRNi1obVl6Ui1pQXRVRzFqYlF3d3pQOXhyLXZLb1ZSUHc2VERSMTF2RUptdTBIZ2VuQXJQYjFicG11bE5WdF9tN1JPalVoQkhrUGQ1akNHclNWSEctZjZ4d1JTWnVRZm1ySXFFeGs?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-30T06:20:00+09:00",
+      "summary_ja": "学生が普段最も利用している生成AIに関する調査結果が報じられ、「ChatGPT」が圧倒的なシェアを維持していることが示されました。競合であるGeminiやClaudeの利用状況との比較もまとめられています。",
+      "explanation": "多くの学生にとって「生成AIといえばChatGPT」という状況が今も続いており、どのAIが実際に普及しているのかがよく分かります。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "9c631156315b5bc3",
+      "title": "学生が最もよく使う生成AI、「ChatGPT一強」続く GeminiやClaudeの利用率は？ - CNET Japan",
+      "title_ja": "学生が最もよく使う生成AI、「ChatGPT一強」続く GeminiやClaudeの利用率は？",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5uQTA5RkxkSmZ3eGdZbFMyYzZqNlFtQ09BN000VTdvcmN6TW9aSkltV1F5eFRkenBYejJZcl9XMmlYU0JiQXczamplNmZhbjBLOXc?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-30T06:20:00+09:00",
+      "summary_ja": "CNET Japanにて、学生を対象とした生成AIの利用実態調査が報じられました。ChatGPTが依然として高い支持を集めて一強を保つなか、他社製AIの利用実態や今後の普及傾向について解説されています。",
+      "explanation": "若い世代でChatGPTがどれほど定番になっているかを知ることで、世の中でどのAIが一番親しまれているのかを把握できます。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "ccf314fe9fe8b863",
+      "title": "The Agent Use of Agent Beings: Agent Cybernetics Is the Missing Science of Foundation Agents",
+      "title_ja": "エージェント・サイバネティクス：基盤エージェントの未開拓な科学",
+      "url": "https://arxiv.org/html/2605.10754",
+      "source": "Lobsters: AI",
+      "source_type": "community",
+      "published": "2026-11-30T03:42:55+09:00",
+      "summary_ja": "技術コミュニティにて、自律的に動くAIエージェントの仕組みや制御を理論化する「エージェント・サイバネティクス」の重要性を論じた記事が話題となっています。AIが自ら判断して行動するシステムをどう設計すべきかの議論が交わされています。",
+      "explanation": "人間のように自分で考えて行動するAIを、暴走させずに賢く動かすための学問的な仕組みや考え方を提案している議論です。",
+      "category": "研究",
+      "unverified": true,
+      "importance": 1
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-22",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "この日の記事は 1 件です。",
+  "tips": [],
+  "prompts": [],
+  "items": [
+    {
+      "id": "1a10f1676d46fc01",
+      "title": "Perplexity and Intelligence",
+      "title_ja": "パープレキシティと知能：AIモデルの能力をどう測るか",
+      "url": "https://openai.com/index/perplexity-and-intelligence",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-22T09:00:00+09:00",
+      "summary_ja": "OpenAIが、モデルの予測難度を示す指標「パープレキシティ」に関する記事を公開しました。AIの能力向上を定量的に測定する仕組みと、業界共通の評価基準としての重要性を論じています。今後のAI安全性や性能評価の基盤となる考え方です。",
+      "explanation": "AIがどれだけ言葉を正確に予測できるかを測る「物差し」を共通化し、AIの賢さを安全に比べるための提案です。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 2
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-29",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "この日の記事は 2 件です。",
+  "tips": [],
+  "prompts": [],
+  "items": [
+    {
+      "id": "b136e12a4c04c374",
+      "title": "楽天証券の情報漏えいに〝生成AIが追い打ちをかける〟 詐欺の準備期間は数か月から数日に短縮される - Yahoo!ニュース",
+      "title_ja": "楽天証券の情報漏えいに〝生成AIが追い打ちをかける〟 詐欺の準備期間は数か月から数日に短縮される",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQdUl1TkFORmM0VW1OWTVBZkkzZFE4Q2Zqd0dtY0VpeWhnZW9BQUI5WVRtNUhJdXlYZ0w5YmNBdkVIMjMwQmJyempObDhwcFM2YjR3el9Rd1VnTmRtSVN6M0hFYUx5eEhvak80MjBIZmZrZXZqQmhQWHlsOFpDeDZmbm1BYUdaRFkx?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-29T06:27:55+09:00",
+      "summary_ja": "楽天証券の情報漏洩事件において、漏洩したデータと生成AIを悪用することで詐欺の準備期間が大幅に短縮される危険性が報じられました。従来は数か月かかっていた巧妙なフィッシングメールの作成などが数日で可能になると警鐘が鳴らされています。",
+      "explanation": "生成AIが悪用されると本物と見分けがつかない詐欺メッセージがすぐ作れてしまうため、情報漏洩後の詐欺への警戒がより重要になっています。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "c6c4d2a761f633fe",
+      "title": "（ＡＩの時代）ＡＩ生成曲、水際で防ぐ ＪＡＳＲＡＣ「管理対象外に」 虚偽届は違反 - 朝日新聞",
+      "title_ja": "（ＡＩの時代）ＡＩ生成曲、水際で防ぐ ＪＡＳＲＡＣ「管理対象外に」 虚偽届は違反",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBKdTNLNzZ1YzBNbWpEeUNaSVRoNlc4dWY4blU2T01jTDlIQUtYY0lPMnBISElQT01OZm5lU19jdkYwUGMzVHZ6cVFpSkM5aGh0RURacF9nbGR4QWlE?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-29T05:00:00+09:00",
+      "summary_ja": "JASRACがAIで作られた楽曲を著作権管理の対象外とする方針を定め、虚偽の届け出を防ぐ対策を進めていることが報じられました。人間の創作活動を保護するため、AI生成作品の登録を水際で食い止めるルール作りが始まっています。",
+      "explanation": "音楽の著作権を守る団体が「AIが作った曲は対象外」と決めることで、人間の作曲家の権利や収入をしっかり守ろうとしています。",
+      "category": "業界・ビジネス",
+      "unverified": false,
+      "importance": 2
+    }
+  ]
+}

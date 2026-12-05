@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-23",
+  "generated_at": "2026-12-05T18:14:51+09:00",
+  "ai_used": true,
+  "digest": "この日の記事は 4 件です。",
+  "tips": [],
+  "prompts": [],
+  "items": [
+    {
+      "id": "10878202550bbbf9",
+      "title": "Connected intelligence for in-house legal",
+      "title_ja": "企業内法務チームのためのAI活用法を解説",
+      "url": "https://openai.com/business/learn/connected-intelligence-for-in-house-legal",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-23T17:00:00+09:00",
+      "summary_ja": "OpenAIと法務専門家による、企業内法務向けAI活用の解説動画が公開されました。ビジネスの文脈を理解させ、再利用可能なワークフローを構築する方法を紹介しています。外部弁護士との連携効率化なども語られています。",
+      "explanation": "契約書の確認など複雑な法律業務をAIが支援し、社内弁護士の作業負担を減らす方法が学べます。",
+      "category": "使い方・プロンプト",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "1259b534687dd8b3",
+      "title": "Richpanel helps companies automate 50% of support in 30 days",
+      "title_ja": "Richpanel社が企業のカスタマーサポート業務を30日で50％自動化",
+      "url": "https://openai.com/business/customer-stories/richpanel-ai-customer-support",
+      "source": "OpenAI 公式",
+      "source_type": "official",
+      "published": "2026-11-23T17:00:00+09:00",
+      "summary_ja": "カスタマーサポートのRichpanelが、OpenAIのモデルを組み合わせて問い合わせの半分を自動化する事例です。AIエージェントに社内ツールやマニュアルを連携させ、対話から対応まで行わせています。OpenAI公式ブログで発表されました。",
+      "explanation": "顧客対応AIが社内システムと連携して自動で問題を解決してくれるため、待たされる時間が減ります。",
+      "category": "ツール・サービス",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "00d52199bef25f9e",
+      "title": "How to build and maintain an agentic evaluation",
+      "title_ja": "自律型AIエージェントの評価手法を構築・維持する方法",
+      "url": "https://huggingface.co/blog/agentic-evals",
+      "source": "Hugging Face ブログ",
+      "source_type": "official",
+      "published": "2026-11-23T09:00:00+09:00",
+      "summary_ja": "Hugging Faceが、自律的に動作するAIエージェントの評価（エバリュエーション）方法に関する解説記事を公開しました。AIエージェントが意図通りに動作しているかを客観的に測る仕組み作りを扱っています。開発者向けの実践的な内容です。",
+      "explanation": "自分で考えて動くAIが正しく働いているかをテストする「成績表」の作り方を解説しています。",
+      "category": "研究",
+      "unverified": false,
+      "importance": 2
+    },
+    {
+      "id": "61e468f5794a3ab4",
+      "title": "無料の画像生成AI「MiniMax H3-Image」はここがすごい Nano Bananaのようなモデルがローカルで動くのが当たり前に (1/4) - ASCII.jp",
+      "title_ja": "無料の画像生成AI「MiniMax H3-Image」の魅力とローカル動作の進展",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9Hdy1xQTJ6emZvR0pxM3lyb2x6TDJNQzBqcVZoU29KbUxQendFS0g5OVlTM3A2UHF6SjVUOWpjTEM1NU1kTFlHQS1OUnU4ZlBpTG83YQ?oc=5",
+      "source": "Google ニュース「生成AI」",
+      "source_type": "news_ja",
+      "published": "2026-11-23T17:00:00+09:00",
+      "summary_ja": "無料で利用できる画像生成AI「MiniMax H3-Image」の特徴についてASCII.jpが解説しています。高性能な画像生成モデルが手元のパソコン（ローカル環境）で手軽に動く時代の到来を伝えています。初心者にも扱いやすい技術の進化が紹介されています。",
+      "explanation": "ネットの有料サービスを使わなくても、自分のパソコンだけで高品質なイラストが作れるようになります。",
+      "category": "モデル",
+      "unverified": false,
+      "importance": 2
+    }
+  ]
+}
