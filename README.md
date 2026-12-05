@@ -28,6 +28,11 @@
    │
    ├─ 4. docs/data/YYYY-MM-DD.json と docs/data/index.json に保存
    │
+   ├─ 4'. 要約の埋め直し(AI が使えるときだけ)
+   │     ・直近7日分のファイルから、要約のない記事を新しい日から最大60件まで要約して書き戻す
+   │     ・まとめが AI なしの文のままの日(記事5件以上)は、まとめも作り直す(1回に2日分まで)
+   │     ・件数は collect.py の FILL_DAYS / FILL_MAX_ITEMS / FILL_MAX_DIGESTS で変えられる
+   │
    └─ 5. 変化があれば、github-actions[bot] としてコミット・プッシュ
             ↓
       GitHub Pages が docs/ を公開 → docs/index.html が JSON を読んで表示

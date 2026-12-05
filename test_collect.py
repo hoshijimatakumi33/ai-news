@@ -666,5 +666,131 @@ class BackfillTest(unittest.TestCase):
         self.assertEqual(collect.parse_args(["--backfill", "14"]).backfill, 14)
 
 
+class EchoModels:
+    """送られてきた記事の id をそのまま使って要約を返す、偽の Gemini(埋め直しのテスト用)。
+
+    記事の要約の依頼(プロンプトに JSON の記事一覧が入っている)には、全記事ぶんの要約を返し、
+    まとめの依頼には決まったまとめを返す。
+    """
+    def __init__(self):
+        self.calls = []
+
+    def generate_content(self, model, contents, config):
+        self.calls.append(model)
+        if "記事一覧:\n[" in contents:
+            articles = json.loads(contents.split("記事一覧:\n", 1)[1])
+            return FakeResponse(json.dumps({"items": [
+                {"id": a["id"], "title_ja": "日本語", "summary_ja": "埋めた要約", "explanation": "解説",
+                 "category": "研究", "importance": 2, "unverified": False} for a in articles]},
+                ensure_ascii=False))
+        return FakeResponse(json.dumps({"digest": "AIのまとめ", "tips": [], "prompts": []}, ensure_ascii=False))
+
+
+class EchoClient:
+    def __init__(self):
+        self.models = EchoModels()
+
+
+class FillMissingSummariesTest(unittest.TestCase):
+    TODAY = datetime(2026, 12, 5, 6, 0, tzinfo=collect.JST).date()
+    NOW = datetime(2026, 12, 5, 6, 0, tzinfo=collect.JST)
+
+    def write_day(self, out, days_ago, items, digest=None, ai_used=False):
+        d = (self.TODAY - timedelta(days=days_ago)).isoformat()
+        data = collect.merge_day(None, items, None, ai_used, d, self.NOW)
+        if digest is not None:
+            data["digest"] = digest
+        path = os.path.join(out, f"{d}.json")
+        collect.save_json(path, data)
+        os.utime(path, (1_000_000_000, 1_000_000_000))  # 書き換えられたら更新時刻が変わるようにする
+        return path
+
+    @staticmethod
+    def read(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_only_empty_items_are_filled(self):
+        with tempfile.TemporaryDirectory() as out:
+            done = sample_item("https://e.com/done")
+            done["summary_ja"] = "前からある要約"
+            path = self.write_day(out, 0, [done, sample_item("https://e.com/a"), sample_item("https://e.com/b")])
+            client = EchoClient()
+            filled = collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep)
+            self.assertEqual(filled, 2)
+            data = self.read(path)
+            self.assertEqual([it["summary_ja"] for it in data["items"]], ["前からある要約", "埋めた要約", "埋めた要約"])
+            self.assertTrue(data["ai_used"])
+            # 記事が5件未満なので、まとめは作り直さない(要約1回だけ)
+            self.assertEqual(len(client.models.calls), 1)
+            self.assertEqual(data["digest"], "今日集めた記事は 3 件です。")
+
+    def test_max_items_newest_first(self):
+        with tempfile.TemporaryDirectory() as out:
+            paths = [self.write_day(out, n, [sample_item(f"https://e.com/{n}/{i}") for i in range(30)],
+                                    digest="AIのまとめ(既存)") for n in range(3)]
+            client = EchoClient()
+            filled = collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep)
+            self.assertEqual(filled, collect.FILL_MAX_ITEMS)
+            self.assertEqual(len(client.models.calls), 3)  # 20件ずつ 3 回
+            self.assertTrue(all(it["summary_ja"] for it in self.read(paths[0])["items"]))
+            self.assertTrue(all(it["summary_ja"] for it in self.read(paths[1])["items"]))
+            # 一番古い日は上限に届いたので手を付けない(ファイルも書き換えない)
+            self.assertEqual(os.path.getmtime(paths[2]), 1_000_000_000)
+
+    def test_old_files_outside_window_are_ignored(self):
+        with tempfile.TemporaryDirectory() as out:
+            path = self.write_day(out, collect.FILL_DAYS, [sample_item("https://e.com/old")])
+            client = EchoClient()
+            self.assertEqual(collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep), 0)
+            self.assertEqual(client.models.calls, [])
+            self.assertEqual(os.path.getmtime(path), 1_000_000_000)
+
+    def test_no_change_no_rewrite(self):
+        with tempfile.TemporaryDirectory() as out:
+            done = sample_item("https://e.com/done")
+            done["summary_ja"] = "要約"
+            path = self.write_day(out, 0, [done], digest="AIのまとめ", ai_used=True)
+            client = EchoClient()
+            self.assertEqual(collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep), 0)
+            self.assertEqual(client.models.calls, [])
+            self.assertEqual(os.path.getmtime(path), 1_000_000_000)
+
+    def test_digest_remade_for_at_most_two_days(self):
+        with tempfile.TemporaryDirectory() as out:
+            paths = [self.write_day(out, n, [sample_item(f"https://e.com/{n}/{i}") for i in range(5)])
+                     for n in range(3)]
+            client = EchoClient()
+            collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep)
+            digests = [self.read(p)["digest"] for p in paths]
+            self.assertEqual(digests[:2], ["AIのまとめ", "AIのまとめ"])
+            self.assertEqual(digests[2], "この日の記事は 5 件です。")  # 3日目は上限(2日分)を超えるので AI なしのまま
+            self.assertTrue(all(self.read(p)["ai_used"] for p in paths))  # 要約は3日分とも付いた
+            self.assertEqual(len(client.models.calls), 1 + 2)  # 要約 15件 = 1回 + まとめ 2回
+
+    def test_all_models_failed_stops_immediately(self):
+        with tempfile.TemporaryDirectory() as out:
+            path = self.write_day(out, 0, [sample_item("https://e.com/a")])
+            client = EchoClient()
+            filled = collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep,
+                                                    failed=set(collect.MODELS))
+            self.assertEqual(filled, 0)
+            self.assertEqual(client.models.calls, [])
+            self.assertEqual(os.path.getmtime(path), 1_000_000_000)
+
+    def test_ai_failure_keeps_file(self):
+        with tempfile.TemporaryDirectory() as out:
+            path = self.write_day(out, 0, [sample_item("https://e.com/a")])
+            client = FakeClient([FakeAPIError(404)] * 100)
+            self.assertEqual(collect.fill_missing_summaries(client, out, self.TODAY, sleep=no_sleep), 0)
+            self.assertEqual(os.path.getmtime(path), 1_000_000_000)
+
+    def test_is_fallback_digest(self):
+        self.assertTrue(collect.is_fallback_digest("今日集めた記事は 76 件です。"))
+        self.assertTrue(collect.is_fallback_digest("この日の記事は 5 件です。"))
+        self.assertTrue(collect.is_fallback_digest(""))
+        self.assertFalse(collect.is_fallback_digest("AI のまとめ\n2行目"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -68,6 +68,11 @@ BACKFILL_DIGEST_MIN_ITEMS = 5 # 過去の日は、記事がこの件数以上あ
 
 # AI 関連
 AI_BATCH_SIZE = 20      # 1リクエストでまとめて処理する記事の数
+# 要約の埋め直し(AI キー登録前や AI が失敗した日に保存された、要約のない記事を後から埋める)
+FILL_DAYS = 7           # 直近この日数分のファイルを見る(今日を含む)
+FILL_MAX_ITEMS = 60     # 1回の実行で埋める記事の最大数(20件ずつなので 3 回の呼び出し)
+FILL_MAX_DIGESTS = 2    # 1回の実行で「まとめ」を作り直す最大の日数
+FILL_DIGEST_MIN_ITEMS = 5  # まとめを作り直すのは、記事がこの件数以上ある日だけ
 AI_INTERVAL = 5         # リクエストとリクエストの間に待つ秒数(無料枠の回数制限への配慮)
 AI_RETRY_WAIT = 20      # 429(回数制限)などのとき、再試行までに待つ秒数
 AI_RETRIES = 2          # 1つのモデルで再試行する回数
@@ -1038,7 +1043,7 @@ def update_index(index_path, date_str):
 # メイン
 # ---------------------------------------------------------------------------
 
-def run_ai(client, items, existing, sleep=time.sleep):
+def run_ai(client, items, existing, sleep=time.sleep, failed=None):
     """AI の処理(記事ごとの要約 → 今日のまとめ)をまとめて行う。
 
     戻り値: (記事に AI の結果を反映できたか, まとめの dict または None)
@@ -1046,7 +1051,9 @@ def run_ai(client, items, existing, sleep=time.sleep):
     ログには例外の型名だけを出す(エラー文に API キーなどが含まれる可能性をなくすため)。
     """
     ai_items_used, ai_digest = False, None
-    failed = set()  # 使えなかったモデル。要約とまとめで共有して、同じモデルを何度も試さない
+    # 使えなかったモデル。要約とまとめ(と後の埋め直し)で共有して、同じモデルを何度も試さない
+    if failed is None:
+        failed = set()
     try:
         ai_items_used = enrich_items(client, items, sleep=sleep, failed=failed)
         sleep(AI_INTERVAL)
@@ -1209,6 +1216,106 @@ def run_backfill(args, now, raw_seen, seen, sleep=time.sleep):
     return 0
 
 
+# ---------------------------------------------------------------------------
+# 要約の埋め直し(通常の実行のついでに、要約のない過去の記事を少しずつ埋める)
+# ---------------------------------------------------------------------------
+
+# AI なしのときのまとめ文(fallback_digest が作る文)にあてはまる形
+FALLBACK_DIGEST_RE = re.compile(r"^(今日集めた記事は|この日の記事は) \d+ 件です。$")
+
+
+def is_fallback_digest(digest):
+    """まとめが AI なしの文(または空)のままかどうか"""
+    text = as_text(digest)
+    return not text or bool(FALLBACK_DIGEST_RE.match(text))
+
+
+def can_fill(item):
+    """埋め直しの対象にできる記事か(要約が空で、AI に送るのに必要な項目がそろっている)"""
+    return (isinstance(item, dict) and not as_text(item.get("summary_ja"))
+            and isinstance(item.get("id"), str) and as_text(item.get("title"))
+            and isinstance(item.get("source"), str) and isinstance(item.get("source_type"), str))
+
+
+def fill_missing_summaries(client, out_dir, today, sleep=time.sleep, failed=None,
+                           days=FILL_DAYS, max_items=FILL_MAX_ITEMS, max_digests=FILL_MAX_DIGESTS):
+    """直近 days 日分のファイルから summary_ja が空の記事を集めて AI で要約し、ファイルに書き戻す。
+
+    1. 新しい日から順に、要約のない記事を最大 max_items 件集める
+    2. enrich_items(通常の要約と同じ関数)で 20 件ずつ要約する
+    3. 要約が付いた日は ai_used を true にする
+    4. まとめが AI なしの文のままで、記事が FILL_DIGEST_MIN_ITEMS 件以上あり、要約付きの記事がある日は、
+       まとめ(digest/tips/prompts)を作り直す(最大 max_digests 日分。新しい日から)
+    5. 中身が変わったファイルだけ保存する
+
+    failed: 使えなかったモデルの集合(通常の要約と共有する)。全モデルが使えなければすぐやめる。
+    戻り値: 要約を付けた記事の数
+    """
+    if failed is None:
+        failed = set()
+    if all_models_failed(failed):
+        log("[AI] 埋め直し: 使えるモデルが残っていないので行いません")
+        return 0
+
+    # 1. 対象のファイルを読み、要約のない記事を集める
+    files = {}    # 日付 → (パス, データ)
+    targets = []  # (日付, 記事) のリスト。記事はファイルのデータの中の dict そのもの(書き換えるとデータも変わる)
+    for n in range(days):
+        d = (today - timedelta(days=n)).isoformat()
+        path = os.path.join(out_dir, f"{d}.json")
+        data = load_json(path, None)
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            continue
+        files[d] = (path, data)
+        for it in data["items"]:
+            if len(targets) >= max_items:
+                break
+            if can_fill(it):
+                targets.append((d, it))
+
+    changed = set()  # 書き換える日付
+    filled = 0
+    if targets:
+        log(f"[AI] 埋め直し: 要約のない記事 {len(targets)} 件を要約します(上限 {max_items} 件)")
+        items = [it for _, it in targets]
+        enrich_items(client, items, sleep=sleep, failed=failed)
+        for d, it in targets:
+            if as_text(it.get("summary_ja")):
+                filled += 1
+                changed.add(d)
+                files[d][1]["ai_used"] = True  # 要約が付いた記事がある日は「AI 要約あり」にする
+        log(f"[AI] 埋め直し: {filled} 件に要約を付けました")
+    else:
+        log("[AI] 埋め直し: 要約のない記事はありません")
+
+    # 4. AI なしのままのまとめを作り直す(新しい日から最大 max_digests 日分)
+    remade = 0
+    for d in sorted(files, reverse=True):
+        if remade >= max_digests or all_models_failed(failed):
+            break
+        path, data = files[d]
+        day_items = [it for it in data["items"] if isinstance(it, dict)]
+        if (not is_fallback_digest(data.get("digest")) or len(day_items) < FILL_DIGEST_MIN_ITEMS
+                or not any(as_text(it.get("summary_ja")) for it in day_items)):
+            continue
+        sleep(AI_INTERVAL)
+        label = "今日" if d == today.isoformat() else f"この日({d})"
+        remade += 1  # 失敗しても1回と数える(同じ日で何度も呼ばないように)
+        result = make_digest(client, day_items, sleep=sleep, failed=failed, label=label)
+        if result:
+            data["digest"], data["tips"], data["prompts"] = result["digest"], result["tips"], result["prompts"]
+            data["ai_used"] = True
+            changed.add(d)
+            log(f"[AI] 埋め直し: {d} のまとめを作り直しました")
+
+    # 5. 変わったファイルだけ保存する
+    for d in sorted(changed):
+        path, data = files[d]
+        save_json(path, data)
+        log(f"[AI] 埋め直し: 保存しました: {path}")
+    return filled
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="AI ニュースを集めて docs/data に JSON で保存します")
     p.add_argument("--no-ai", action="store_true", help="GEMINI_API_KEY があっても AI を使わない")
@@ -1254,11 +1361,12 @@ def main(argv=None):
     day_path = os.path.join(args.out, f"{date_str}.json")
     existing = load_json(day_path, None)
     ai_items_used, ai_digest = False, None
+    failed = set()  # 使えなかったモデル。今日の要約と、最後の埋め直しで共有する
     client = None if args.no_ai else make_client()
     if client is None:
         log("[AI] 使いません(--no-ai が指定されたか、GEMINI_API_KEY がありません)")
     elif items:
-        ai_items_used, ai_digest = run_ai(client, items, existing)
+        ai_items_used, ai_digest = run_ai(client, items, existing, failed=failed)
     else:
         log("[AI] 新着がないので呼び出しません")
 
@@ -1284,6 +1392,15 @@ def main(argv=None):
     log(f"この日の記事は合計 {total} 件")
     for name, n in counts.items():
         log(f"  {name}: {n} 件")
+
+    # 5. 要約のない過去の記事を少しずつ埋める(AI が使えるときだけ。失敗しても収集の結果には影響させない)
+    if client is not None:
+        try:
+            if items:
+                time.sleep(AI_INTERVAL)  # 直前に今日の要約で AI を呼んだので、少し間をあける
+            fill_missing_summaries(client, args.out, today, failed=failed)
+        except Exception as e:
+            log(f"[AI] 埋め直しで予期しないエラー({type(e).__name__})。今回は埋め直しをやめます")
     return 0
 
 
