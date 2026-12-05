@@ -21,14 +21,18 @@
       <label class="date-picker">
         <span class="visually-hidden">表示する日付</span>
         <select id="date-select" aria-label="表示する日付"></select>
+        <!-- 「最近」タブのときだけ出す案内(日付の選択はこのタブに関係しないため) -->
+        <span id="date-range-note" class="date-range-note" hidden>(過去14日分)</span>
       </label>
     </div>
 
     <!-- ===== タブ: 表示する内容を切り替える ===== -->
     <nav class="tabs" role="tablist" aria-label="表示の切り替え">
       <button type="button" class="tab" role="tab" data-tab="summary">まとめ</button>
+      <button type="button" class="tab" role="tab" data-tab="recent">最近</button>
       <button type="button" class="tab" role="tab" data-tab="news">ニュース</button>
       <button type="button" class="tab" role="tab" data-tab="community">うわさ・コミュニティ</button>
+      <button type="button" class="tab" role="tab" data-tab="x">X の話題</button>
       <button type="button" class="tab" role="tab" data-tab="paper">論文</button>
       <button type="button" class="tab" role="tab" data-tab="tips">豆知識</button>
       <button type="button" class="tab" role="tab" data-tab="prompts">プロンプト</button>
@@ -39,6 +43,9 @@
   <main class="container">
     <!-- AI 要約がない日のお知らせ(ai_used が false のときだけ表示) -->
     <p id="no-ai-notice" class="notice" hidden>この日は AI 要約なしで記事だけを表示しています</p>
+
+    <!-- タブの説明(「X の話題」「最近」タブなどで、そのタブが何かを一行で伝える) -->
+    <p id="tab-note" class="tab-note" hidden></p>
 
     <!-- ===== 絞り込み: カテゴリーとキーワード検索(記事のタブでだけ表示) ===== -->
     <section id="filter-bar" class="filter-bar" aria-label="記事の絞り込み">

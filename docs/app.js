@@ -28,19 +28,33 @@ const SOURCE_LABELS = {
   news_ja: '国内ニュース',
   community: 'コミュニティ',
   paper: '論文',
+  x: 'X',          // X(旧Twitter)の話題。AINews がまとめたものを AI が要約(いつも未確認)
 };
 
 // 記事を表示するタブ(絞り込み・検索を使うタブ)と、そのタブに出す source_type
 const ARTICLE_TABS = {
   summary: null,                       // まとめ: source_type ではなく重要度3で選ぶ
+  recent: null,                        // 最近: 過去14日分から重要な記事を選ぶ
   news: ['official', 'news_ja'],
   community: ['community'],
+  x: ['x'],
   paper: ['paper'],
   favorites: null,                     // お気に入り: localStorage から出す
 };
 
 // まとめタブで「新着記事」を出すときの最大件数
 const LATEST_LIMIT = 10;
+
+// 「最近」タブで読み込む日数(index.json の新しい日付から数える)
+const RECENT_DAYS = 14;
+// 「最近」タブで、★3 が1件もない日に代わりに出す記事(★2以上)の最大件数
+const RECENT_FALLBACK_LIMIT = 3;
+
+// タブの説明文(ここにあるタブだけ、記事の上に一行の説明を出す)
+const TAB_NOTES = {
+  recent: `過去${RECENT_DAYS}日分の重要ニュース(★3)を、日付の新しい順にまとめています。★3 がない日は ★2 以上を最大${RECENT_FALLBACK_LIMIT}件出します`,
+  x: 'X(旧Twitter)で話題の投稿を、ニュースレター AINews がまとめたものです。未確認の情報を含みます',
+};
 
 const WEEKDAYS =['日', '月', '火', '水', '木', '金', '土'];
 
@@ -53,6 +67,12 @@ const state = {
   tab: 'summary',   // 表示中のタブ
   category: '',     // 絞り込みのカテゴリー(空 = すべて)
   keyword: '',      // 検索キーワード
+  // 「最近」タブ用のデータ。画面を開いている間はここにためて、何度も読み込まない
+  recent: {
+    days: null,       // 読み込んだ日のデータ [{ date, data }, ...](新しい順)。null = まだ読んでいない
+    loading: null,    // 読み込み中の Promise(同時に2回読み込まないため)
+    failed: false,    // 1日も読み込めなかったとき true
+  },
 };
 
 /* ----- よく使う画面の部品を先に取り出しておく ----- */
@@ -60,6 +80,8 @@ const el = {
   dateSelect: document.getElementById('date-select'),
   tabs: document.querySelectorAll('.tab'),
   notice: document.getElementById('no-ai-notice'),
+  tabNote: document.getElementById('tab-note'),
+  dateRangeNote: document.getElementById('date-range-note'),
   filterBar: document.getElementById('filter-bar'),
   categorySelect: document.getElementById('category-select'),
   searchInput: document.getElementById('search-input'),
@@ -404,6 +426,8 @@ function collectArticles() {
       .map((f) => ({ item: f.item, date: f.date }));
   }
 
+  if (state.tab === 'recent') return collectRecentArticles();
+
   const items = (state.data && Array.isArray(state.data.items)) ? state.data.items : [];
   // 記事がどの日のものかは「表示中のデータの日付」を使う
   // (読み込み中に state.date だけ先に変わっていても、ずれないようにするため)
@@ -434,6 +458,68 @@ function summaryMode() {
   return (data.ai_used === false || !hasImportant) ? 'latest' : 'important';
 }
 
+/**
+ * 「最近」タブに出す記事を集める({ item, date } の形の配列。日付の新しい順)
+ * 1. 日ごとに ★3 の記事を選ぶ。★3 が1件もない日は ★2 以上を最大3件選ぶ
+ * 2. 同じ URL の記事が何日にも出ていたら、いちばん新しい日の1件だけ残す
+ */
+function collectRecentArticles() {
+  const days = state.recent.days || [];
+  const seen = new Set();   // すでに出した URL(重複を見つけるため)
+  const result = [];
+
+  days.forEach(({ date, data }) => {
+    const items = Array.isArray(data.items) ? data.items.filter((it) => it && typeof it === 'object') : [];
+    const wrap = (item) => ({ item, date });
+    let picked = sortItems(items.filter((it) => Number(it.importance) === 3).map(wrap));
+    if (picked.length === 0) {
+      // ★3 がない日は、★2 以上を重要度の高い順に最大3件
+      picked = sortItems(items.filter((it) => Number(it.importance) >= 2).map(wrap))
+        .slice(0, RECENT_FALLBACK_LIMIT);
+    }
+    picked.forEach((entry) => {
+      // URL があれば URL で、なければ「日付:id」で同じ記事かどうかを見分ける
+      const key = safeUrl(entry.item.url) || `id:${itemKey(entry.item, date)}`;
+      if (seen.has(key)) return;   // 新しい日にもう出ている記事は飛ばす
+      seen.add(key);
+      result.push(entry);
+    });
+  });
+  return result;
+}
+
+/**
+ * 「最近」タブ用に、新しい順に最大14日分のデータを読み込む(並列で読み込み、失敗した日は飛ばす)。
+ * 1回読み込んだら state.recent.days にためておき、2回目からは読み込まない。
+ */
+function loadRecent() {
+  if (state.recent.days) return Promise.resolve();
+  if (state.recent.loading) return state.recent.loading;
+
+  const targets = state.dates.slice(0, RECENT_DAYS);
+  // Promise.allSettled: 全部の読み込みが終わるまで待つ(一部が失敗しても止まらない)
+  state.recent.loading = Promise.allSettled(
+    targets.map((date) => {
+      // 表示中の日のデータがもうあれば、それを使う(同じファイルをもう一度読まないため)
+      if (state.data && state.dataDate === date) return Promise.resolve(state.data);
+      return fetchJson(`data/${date}.json`);
+    })
+  ).then((results) => {
+    const days = [];
+    results.forEach((r, i) => {
+      if (r.status === 'fulfilled' && r.value && typeof r.value === 'object') {
+        days.push({ date: targets[i], data: r.value });
+      }
+    });
+    state.recent.days = days;
+    state.recent.failed = targets.length > 0 && days.length === 0;
+    state.recent.loading = null;
+    // 読み込み中に別のタブへ移っていたら、描き直さない
+    if (state.tab === 'recent') render();
+  });
+  return state.recent.loading;
+}
+
 /** 新しい順に並べる(日時がない記事は最後) */
 function sortByNewest(list) {
   return list.slice().sort((a, b) => {
@@ -456,8 +542,19 @@ function render() {
     btn.setAttribute('aria-selected', btn.dataset.tab === state.tab ? 'true' : 'false');
   });
 
-  // AI 要約なしのお知らせ(お気に入りタブは日付に関係ないので出さない)
-  el.notice.hidden = !(data && data.ai_used === false && state.tab !== 'favorites');
+  // AI 要約なしのお知らせ(お気に入り・最近タブは日付に関係ないので出さない)
+  const dateFree = state.tab === 'favorites' || state.tab === 'recent';
+  el.notice.hidden = !(data && data.ai_used === false && !dateFree);
+
+  // タブの説明文
+  const note = TAB_NOTES[state.tab];
+  el.tabNote.textContent = note || '';
+  el.tabNote.hidden = !note;
+
+  // 「最近」タブでは日付の選択は関係ないので、選べなくして「(過去14日分)」と出す
+  const isRecent = state.tab === 'recent';
+  el.dateSelect.disabled = isRecent;
+  el.dateRangeNote.hidden = !isRecent;
 
   // 絞り込みは記事のタブでだけ見せる
   el.filterBar.hidden = !isArticleTab;
@@ -466,7 +563,22 @@ function render() {
   el.content.replaceChildren();
   el.status.textContent = '';
 
-  if (!data && state.tab !== 'favorites') {
+  // --- 最近タブ: まだ読み込んでいなければ読み込みを始める(終わったら loadRecent が描き直す) ---
+  if (isRecent && !state.recent.days) {
+    if (state.dates.length > 0) {
+      el.status.textContent = `過去${RECENT_DAYS}日分を読み込み中…`;
+      loadRecent();
+    } else {
+      el.content.appendChild(createEmpty('データがありません'));
+    }
+    return;
+  }
+  if (isRecent && state.recent.failed) {
+    renderError('最近のデータを読み込めませんでした。時間をおいて開き直してください。');
+    return;
+  }
+
+  if (!data && !dateFree) {
     el.content.appendChild(createEmpty('データがありません'));
     return;
   }
@@ -495,15 +607,22 @@ function render() {
 
     if (shown.length === 0) {
       let msg = 'この日の記事はありません';
+      if (isRecent) msg = '最近の重要ニュースはありません';
       if (filtering) msg = '条件に合う記事はありません。カテゴリーやキーワードを変えてみてください';
       else if (state.tab === 'favorites') msg = 'お気に入りはまだありません。記事の「☆ お気に入り」を押すと、ここに保存されます';
       el.content.appendChild(createEmpty(msg));
       return;
     }
+    let lastDate = '';
     shown.forEach(({ item, date }) => {
       // お気に入りタブでは、どの日の記事かわかるように日付を添える
       if (state.tab === 'favorites') {
         el.content.appendChild(make('p', 'section-title', formatDate(date)));
+      }
+      // 最近タブでは、日付が変わるところに日付の見出しを入れる
+      if (isRecent && date !== lastDate) {
+        el.content.appendChild(make('h2', 'day-heading', formatDate(date)));
+        lastDate = date;
       }
       el.content.appendChild(createArticleCard(item, date));
     });
@@ -574,6 +693,12 @@ async function init() {
   el.tabs.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.tab = btn.dataset.tab;
+      // 最近タブの読み込みが前回すべて失敗していたら、タブを開き直したときにもう一度読み込む
+      // (render の中で読み直すと、失敗→描き直し→読み直し…と止まらなくなるため、ここでだけ行う)
+      if (state.tab === 'recent' && state.recent.failed) {
+        state.recent.days = null;
+        state.recent.failed = false;
+      }
       render();
       window.scrollTo({ top: 0 });
     });

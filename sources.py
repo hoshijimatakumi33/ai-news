@@ -5,15 +5,20 @@
 #   url         : 取得先の URL
 #   type        : "rss" = feedparser で読める RSS/Atom
 #                 "hf_papers" = Hugging Face daily papers の JSON API
+#                 "ainews" = Latent Space の AINews(RSS)。各号の「AI Twitter Recap」セクションを
+#                            トピックごとに分けて、1トピック = 1記事として扱う
 #   source_type : "official"  = 企業・研究所の公式ブログ
 #                 "news_ja"   = 日本語のニュース・技術記事
 #                 "community" = 掲示板・ソーシャルニュース(未確認情報を含む)
 #                 "paper"     = 論文
+#                 "x"         = X(旧 Twitter)上の話題(個人の投稿が元なので、常に未確認扱い)
 #   limit       : 1回の収集で採用する最大件数
 #   keyword_filter : (省略可)True にすると、タイトルに AI 関連のキーワードを含む記事だけを採用する
+#   backfill_daily_limit : (省略可)さかのぼり収集(--backfill)のとき、公開日1日あたりに採用する最大件数。
+#                          省略すると limit と同じ
 #
 # 2026-12-05 に手元で取得し、1件以上エントリーが返ったものだけを載せている。
-# limit の合計は 85 件だが、公式ブログは1日に数件しか更新されないため、
+# limit の合計は 95 件だが、公式ブログは1日に数件しか更新されないため、
 # 新しい記事だけを採用すれば実際の件数は1日 60〜80 件ほどに収まる見込み。
 #
 # 注意:
@@ -23,6 +28,8 @@
 # - Reddit(r/LocalLLaMA など)は手元でも 404 / 429 で取得できなかったため載せていない。
 # - hnrss.org(Hacker News のキーワード検索 RSS)は確認時に 502 / タイムアウトだったため、
 #   代わりに Hacker News 公式のトップページ RSS を使っている。
+# - X(旧 Twitter)は、API が有料で規約上もスクレイピング(自動での読み取り)が禁止されているため直接は取らない。
+#   代わりに、X の AI 関連の投稿を毎日(平日)まとめている Latent Space の「AINews」の RSS を使う。
 
 SOURCES = [
     # ---------- 公式ブログ(official) ----------
@@ -69,6 +76,12 @@ SOURCES = [
     {"name": "Hacker News トップ", "url": "https://news.ycombinator.com/rss", "type": "rss", "source_type": "community", "limit": 4, "keyword_filter": True},
     # Lobsters(技術系ソーシャルニュース)の「ai」タグ
     {"name": "Lobsters: AI", "url": "https://lobste.rs/t/ai.rss", "type": "rss", "source_type": "community", "limit": 4},
+
+    # ---------- X の話題(x) ----------
+    # Latent Space の AINews。X の AI 関係のアカウントの投稿をトピックごとにまとめた英語のニュースレター(平日のみ)
+    # 本文は AI への入力にだけ使い、画面・JSON には出さない(表示は Gemini の日本語要約とリンクだけ)
+    # 1号(= 1日)のトピックは多くて15件ほどあるので、さかのぼるときは1日15件まで取って号の全トピックを入れる
+    {"name": "AINews(X の話題まとめ)", "url": "https://latent.space/feeds/news.xml", "type": "ainews", "source_type": "x", "limit": 10, "backfill_daily_limit": 15},
 
     # ---------- 論文(paper) ----------
     # Hugging Face の Daily Papers(人が選んで投稿した注目論文。JSON API)

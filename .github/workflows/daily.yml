@@ -8,6 +8,13 @@ on:
     - cron: "0 21 * * *"
   # Actions の画面の「Run workflow」ボタンから手動でも実行できるようにする
   workflow_dispatch:
+    inputs:
+      # 空のままなら通常の実行。日数(例: 14)を入れると、その日数分さかのぼって集める
+      backfill_days:
+        description: "さかのぼって集める日数(1〜30。空なら通常の実行)"
+        required: false
+        default: ""
+        type: string
 
 # リポジトリへのプッシュ(書き込み)を許可する
 permissions:
@@ -21,7 +28,8 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # さかのぼり収集は AI の呼び出しが多く、回数制限で待つこともあるので余裕を持たせる
+    timeout-minutes: 60
     steps:
       # リポジトリのファイルを取り出す。
       # ref にブランチ名を指定して、特定のコミットではなく「ブランチの最新」を取り出す
@@ -41,10 +49,25 @@ jobs:
         run: pip install -r requirements.txt
 
       # 収集する。API キーは Secrets から環境変数として渡す(ログには *** と伏せて表示される)
+      # 入力された日数は、コマンドの中に式で直接埋め込まず、環境変数 BACKFILL_DAYS で渡す
+      # (入力欄に書かれた文字がコマンドとして実行されてしまう「インジェクション」を防ぐため)
       - name: Collect news
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python collect.py
+          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days }}
+        run: |
+          # 前後の空白を取り除く(" 14" のように入力されても動くように)
+          BACKFILL_DAYS="$(echo "$BACKFILL_DAYS" | tr -d '[:space:]')"
+          if [ -z "$BACKFILL_DAYS" ]; then
+            python collect.py
+          elif [[ "$BACKFILL_DAYS" =~ ^[1-9][0-9]*$ ]]; then
+            echo "過去 $BACKFILL_DAYS 日分をさかのぼって集めます"
+            python collect.py --backfill "$BACKFILL_DAYS"
+          else
+            # 入力値はログに出さない(おかしな文字列がそのままログに残らないように)
+            echo "backfill_days には 1〜30 の数字を入れてください"
+            exit 1
+          fi
 
       # docs/data と state に変化があれば、github-actions[bot] としてコミットしてプッシュする
       - name: Commit and push

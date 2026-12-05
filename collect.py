@@ -9,6 +9,7 @@
 使い方:
   python collect.py                 … 通常の実行(キーがあれば AI を使う)
   python collect.py --no-ai         … AI を使わずに集めるだけ
+  python collect.py --backfill 14   … 過去14日分をさかのぼって集め、公開日ごとのファイルに振り分ける
   python collect.py --out DIR       … 出力先を docs/data 以外にする(テスト用)
   python collect.py --state FILE    … seen.json の場所を変える(テスト用)
 """
@@ -26,6 +27,7 @@ import urllib.parse
 import urllib.request
 import zlib
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 
 import feedparser
 
@@ -44,6 +46,25 @@ TIMEOUT = 15            # 1つの情報源を取りに行くときの待ち時�
 RECENT_DAYS = 3         # 公開日が分かる記事は、直近この日数以内のものだけ採用する
 SEEN_KEEP_DAYS = 30     # seen.json の記録を残す日数(これより古い記録は消す)
 DESC_MAX_CHARS = 500    # AI に渡す説明文の最大文字数(長すぎると料金・回数制限に響く)
+
+# AINews(X の話題まとめ)まわり
+AINEWS_SECTION = "ai twitter recap"   # X の投稿をまとめたセクションの見出し(小文字で比べる)
+AINEWS_TOPIC_CHARS = 800              # トピック1件ぶんの説明文(AI への入力)の最大文字数
+AINEWS_ISSUE_CHARS = 1500             # セクションが見つからず号全体を1件にするときの最大文字数
+X_HOSTS = {"x.com", "twitter.com"}    # X(旧 Twitter)の投稿リンクとみなすホスト名
+
+# この source_type の記事は、AI の判定にかかわらず常に「未確認」扱いにする
+# community = 掲示板など、x = X(旧 Twitter)上の投稿・話題
+ALWAYS_UNVERIFIED = {"community", "x"}
+
+# さかのぼり収集(--backfill)まわり
+BACKFILL_MAX_DAYS = 30        # さかのぼれる最大日数(seen.json の保存期間 30 日に合わせる)
+BACKFILL_MAX_ITEMS = 500     # 1回のさかのぼりで集める記事の合計の上限(超えたら古い日から削る)
+# 1回のさかのぼりで Gemini を呼ぶ回数の上限(無料枠の1日の回数制限への配慮)。
+# 目安: 500件なら 要約 25 回(20件ずつ)+ 日ごとのまとめ 最大15 回 + 再試行の余裕 ≒ 50 回。
+# 無料枠の回数が足りないときは、この数を小さくする(超えた分の記事は AI なしで保存される)
+BACKFILL_AI_MAX_CALLS = 50
+BACKFILL_DIGEST_MIN_ITEMS = 5 # 過去の日は、記事がこの件数以上ある日だけまとめ等を作る
 
 # AI 関連
 AI_BATCH_SIZE = 20      # 1リクエストでまとめて処理する記事の数
@@ -192,20 +213,266 @@ def parse_hf_papers(data):
     return entries
 
 
+def squash(text):
+    """空白(改行・タブを含む)を1つにまとめ、前後の空白を削る"""
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def is_x_url(url):
+    """X(旧 Twitter)の URL かどうか(www. や mobile. が付いていても判定する)"""
+    try:
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return False
+    for prefix in ("www.", "mobile."):
+        if host.startswith(prefix):
+            host = host[len(prefix):]
+    return host in X_HOSTS
+
+
+def clean_x_url(url):
+    """X の URL から ?utm_source=... などのクエリと #... を取り除く。
+
+    AINews のリンクには計測用のパラメータが付いているが、投稿を開くのには不要。
+    取り除いておくと、同じ投稿が別の号に出てきたときも同じ URL として重複を除ける。
+    """
+    parts = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+class AINewsParser(HTMLParser):
+    """AINews の1号分の HTML から、「AI Twitter Recap」セクションのトピックを取り出す。
+
+    標準ライブラリの HTMLParser は、HTML を先頭から読みながら
+      「開始タグ」→ handle_starttag、「文字」→ handle_data、「終了タグ」→ handle_endtag
+    を順に呼び出してくれる。ここでは、いまどの要素の中にいるかを覚えながら文字を振り分ける。
+
+    トピックの区切り方は2通りを同時に集めておき、あとで使う方を決める:
+      - marker_topics: セクション内の小見出し(h2 など)か、「全体が太字だけの段落」で区切る
+                       (実際の AINews は <p><b>トピック名</b></p> の後に箇条書きが続く形)
+      - li_topics    : 最上位の箇条書き(<li>)1つを1トピックにする(小見出しがない号のための予備)
+    セクションは、同じかより大きい見出し(例: 次の h1「AI Reddit Recap」)が来たら終わり。
+    """
+
+    HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+    LISTS = {"ul", "ol"}
+    BOLDS = {"b", "strong"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)  # &amp; などは文字に戻した状態で受け取る
+        self.found = False          # セクションが見つかったか
+        self.in_section = False     # いまセクションの中にいるか
+        self.ended = False          # セクションを読み終えたか(2回目の見出しには反応しない)
+        self.section_level = 0      # セクションの見出しの大きさ(h1 なら 1)
+        self.heading_level = 0      # 見出しタグの中にいるあいだ、その大きさ(外なら 0)
+        self.heading_text = []
+        self.heading_links = []
+        self.list_depth = 0         # 箇条書き(ul/ol)の入れ子の深さ
+        self.in_p = False           # 箇条書きの外の段落 <p> の中にいるか
+        self.p_text, self.p_bold, self.p_links = [], [], []
+        self.bold_depth = 0         # <b>/<strong> の中にいるか(入れ子の数)
+        self.marker_topics = []
+        self.li_topics = []
+        self.all_text = []          # 号全体の文字(セクションが見つからないとき用)
+
+    @staticmethod
+    def _new_topic(title="", links=None):
+        return {"title": title, "body": [], "links": list(links or [])}
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.HEADINGS:
+            self.heading_level = int(tag[1])
+            self.heading_text, self.heading_links = [], []
+            return
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self._add_link(href)
+            return
+        if not self.in_section:
+            return
+        if tag in self.LISTS:
+            self.list_depth += 1
+        elif tag == "li" and self.list_depth == 1:
+            self.li_topics.append(self._new_topic())   # 最上位の箇条書きが始まった
+        elif tag == "p" and self.list_depth == 0:
+            self.in_p = True
+            self.p_text, self.p_bold, self.p_links = [], [], []
+        elif tag in self.BOLDS:
+            self.bold_depth += 1
+        elif tag == "br":
+            self.handle_data(" ")
+
+    def handle_endtag(self, tag):
+        if tag in self.HEADINGS and self.heading_level:
+            level = self.heading_level
+            self.heading_level = 0
+            self._on_heading(level, squash(" ".join(self.heading_text)), self.heading_links)
+            return
+        if not self.in_section:
+            return
+        if tag in self.LISTS:
+            self.list_depth = max(0, self.list_depth - 1)
+        elif tag == "p" and self.in_p:
+            self._finish_paragraph()
+        elif tag in self.BOLDS:
+            self.bold_depth = max(0, self.bold_depth - 1)
+
+    def handle_data(self, data):
+        self.all_text.append(data)
+        if self.heading_level:
+            self.heading_text.append(data)
+            return
+        if not self.in_section:
+            return
+        if self.in_p:
+            # 段落の中の文字は、段落が終わるまでためておく(太字だけの段落かを後で判定するため)
+            self.p_text.append(data)
+            if self.bold_depth:
+                self.p_bold.append(data)
+        elif self.marker_topics:
+            self.marker_topics[-1]["body"].append(data)
+        if self.list_depth >= 1 and self.li_topics:
+            self.li_topics[-1]["body"].append(data)
+
+    def _add_link(self, href):
+        """リンクを、いま読んでいる場所(見出し・段落・トピック)に記録する"""
+        if self.heading_level:
+            self.heading_links.append(href)
+            return
+        if not self.in_section:
+            return
+        if self.in_p:
+            self.p_links.append(href)
+        elif self.marker_topics:
+            self.marker_topics[-1]["links"].append(href)
+        if self.list_depth >= 1 and self.li_topics:
+            self.li_topics[-1]["links"].append(href)
+
+    def _on_heading(self, level, text, links):
+        """見出しを読み終えたときの処理"""
+        if not self.in_section:
+            if not self.ended and AINEWS_SECTION in text.lower():
+                self.found = self.in_section = True
+                self.section_level = level
+            return
+        if level <= self.section_level:
+            # 同じかより大きい見出し = 次のセクションが始まった
+            if self.in_p:
+                self._finish_paragraph()
+            self.in_section = False
+            self.ended = True
+        else:
+            self.marker_topics.append(self._new_topic(text, links))  # 小見出し = 新しいトピック
+
+    def _finish_paragraph(self):
+        """箇条書きの外の段落を読み終えたとき。太字だけなら新しいトピックの見出しとして扱う"""
+        self.in_p = False
+        text = squash(" ".join(self.p_text))
+        bold = squash(" ".join(self.p_bold))
+        if text and re.sub(r"\s", "", text) == re.sub(r"\s", "", bold):
+            self.marker_topics.append(self._new_topic(text, self.p_links))
+        elif self.marker_topics:
+            topic = self.marker_topics[-1]
+            topic["body"].append(" ".join(self.p_text))
+            topic["links"].extend(self.p_links)
+
+    def topics(self):
+        """取り出したトピックを返す。小見出し・太字段落で区切れたらそれを、なければ箇条書き単位を使う"""
+        result = []
+        for t in self.marker_topics or self.li_topics:
+            body = squash(" ".join(t["body"]))
+            title = squash(t["title"])
+            if title or body:
+                result.append({"title": title, "body": body, "links": t["links"]})
+        return result
+
+
+def ainews_entries(issue_title, issue_url, html_text, published):
+    """AINews の1号分を、共通の形の記事(トピックごと)のリストに変換する。
+
+    - title: トピックの見出し(なければ「号のタイトル(トピック 番号)」)
+             本文の一部をタイトルにすると、本文が JSON に保存されて画面に出てしまうので使わない
+    - url  : トピック内の最初の x.com / twitter.com のリンク(なければ号の URL)
+    - description: トピックの本文(AI への入力用。保存はしない)
+    セクションが見つからない号は、号全体を1件として扱う。
+    """
+    parser = AINewsParser()
+    parser.feed(html_text or "")
+    parser.close()
+    topics = parser.topics() if parser.found else []
+    if not topics:
+        return [{
+            "title": issue_title,
+            "url": issue_url,
+            "description": squash(" ".join(parser.all_text))[:AINEWS_ISSUE_CHARS],
+            "desc_max": AINEWS_ISSUE_CHARS,
+            "published": published,
+        }]
+
+    entries = []
+    used = set()  # この号の中で使った URL(同じ URL の記事が2つできないように)
+    for i, t in enumerate(topics, start=1):
+        title = t["title"] or f"{issue_title}(トピック {i})"
+        url = ""
+        for link in t["links"]:
+            if is_x_url(link) and clean_x_url(link) not in used:
+                url = clean_x_url(link)
+                break
+        if not url:
+            # X のリンクがないトピックは号の URL。2件目以降は #topic-番号 を付けて区別する
+            url = issue_url if issue_url not in used else f"{issue_url}#topic-{i}"
+        used.add(url)
+        entries.append({
+            "title": title,
+            "url": url,
+            "description": t["body"][:AINEWS_TOPIC_CHARS],
+            "desc_max": AINEWS_TOPIC_CHARS,
+            "published": published,
+        })
+    return entries
+
+
+def parse_ainews(data):
+    """Latent Space の AINews の RSS を、共通の形(トピックごとの記事)に変換する。
+
+    各号は本文全体が RSS の content:encoded に入っているので、それを AINewsParser で読む。
+    並びは「新しい号が先・号の中はトピックの順」。
+    """
+    feed = feedparser.parse(data)
+    entries = []
+    for e in feed.entries:
+        url = (e.get("link") or "").strip()
+        title = clean_text(e.get("title"))
+        if not url or not title:
+            continue
+        contents = e.get("content") or []
+        html_text = contents[0].get("value", "") if contents else (e.get("summary") or "")
+        published = struct_to_jst(e.get("published_parsed") or e.get("updated_parsed"))
+        entries.extend(ainews_entries(title, url, html_text, published))
+    # 号の新しい順に並べる。sort は「安定」なので、同じ号の中のトピックの順番は崩れない
+    dated = [x for x in entries if x["published"]]
+    undated = [x for x in entries if not x["published"]]
+    dated.sort(key=lambda x: x["published"], reverse=True)
+    return dated + undated
+
+
 def fetch_source(source):
     """1つの情報源を取得して、記事のリストを返す(失敗したら例外を投げる)"""
     data = fetch_bytes(source["url"])
     if source["type"] == "hf_papers":
         return parse_hf_papers(data)
+    if source["type"] == "ainews":
+        return parse_ainews(data)
     return parse_rss(data)
 
 
-def select_new_entries(source, entries, seen, used_urls, now):
+def select_new_entries(source, entries, seen, used_urls, now, recent_days=RECENT_DAYS):
     """1つの情報源の記事から、採用するものを最大 limit 件選ぶ。
 
     手順:
       1. 対象外の記事を除く
-         - 公開日が分かっていて、RECENT_DAYS 日より古い記事(OpenAI のように過去記事が全部入っているフィード対策)
+         - 公開日が分かっていて、recent_days 日(通常は RECENT_DAYS 日)より古い記事(OpenAI のように過去記事が全部入っているフィード対策)
          - keyword_filter が True の情報源で、AI 関連のキーワードを含まない記事
       2. 残りの「先頭(新しい順・hf_papers は upvotes 順)の limit 件」を候補にする
       3. 候補から、採用済みの記事を除く
@@ -216,7 +483,7 @@ def select_new_entries(source, entries, seen, used_urls, now):
     逆にすると、同じ日に2回実行したとき「採用済みの次の記事」を limit 件ずつ拾ってしまい、
     実行するたびに古い記事が少しずつ増えてしまう。
     """
-    oldest = now - timedelta(days=RECENT_DAYS)
+    oldest = now - timedelta(days=recent_days)
     candidates = []
     for e in entries:
         if e["published"] and e["published"] < oldest:
@@ -249,16 +516,59 @@ def make_item(source, entry):
         "summary_ja": "",
         "explanation": "",
         "category": "その他",
-        # community(掲示板など)は噂や個人の意見が多いので、最初から「未確認」扱い
-        "unverified": source["source_type"] == "community",
+        # community(掲示板など)と x(X 上の投稿)は噂や個人の意見が多いので、最初から「未確認」扱い
+        "unverified": source["source_type"] in ALWAYS_UNVERIFIED,
         "importance": 1,
         # AI に渡すための説明文。保存するときには取り除く
-        "_description": entry["description"][:DESC_MAX_CHARS],
+        # (AINews のトピックのように、情報源側で長さを決めている記事は desc_max を使う)
+        "_description": entry["description"][:entry.get("desc_max", DESC_MAX_CHARS)],
     }
 
 
-def collect_all(sources, seen, now):
-    """全情報源を取得する。1つが失敗しても止めずに次へ進む"""
+def select_backfill_entries(source, entries, seen, used_urls, now, days):
+    """さかのぼり収集用: 1つの情報源の記事から、公開日(JST)の日ごとに最大 limit 件ずつ選ぶ。
+
+    通常の select_new_entries は「新しい順の上位 limit 件」なので、さかのぼっても直近の数日に
+    記事が集中してしまう。ここでは日ごとに枠を設けて、days 日分に広がるようにする。
+
+    手順:
+      1. 記事を前から(新しい順・hf_papers は upvotes 順)見ていく
+      2. 公開日が窓(今日を含めて days 日)の外の記事は除く。公開日がない記事は今日の分にする
+      3. その日の枠(limit 件。source に backfill_daily_limit があればそれ)が埋まっていたら飛ばす
+      4. 枠に入った記事から、採用済み(seen・今回ほかの情報源で採用)のものを除く
+    select_new_entries と同じく、枠を数えてから採用済みを除く(2回実行しても古い記事が増えないように)。
+    """
+    today = now.date()
+    first_day = today - timedelta(days=days - 1)  # 窓の最初の日(days=14 なら今日を含めて14日分)
+    daily_limit = source.get("backfill_daily_limit", source.get("limit", 5))
+    per_day = {}  # 日付 → その日に枠を使った件数
+    selected = []
+    for e in entries:
+        if e["published"]:
+            day = min(e["published"].date(), today)  # 未来の日付は今日として扱う
+            if day < first_day:
+                continue
+        else:
+            day = today
+        if source.get("keyword_filter") and not AI_KEYWORDS.search(e["title"]):
+            continue
+        if per_day.get(day, 0) >= daily_limit:
+            continue  # この日の枠は埋まっている
+        per_day[day] = per_day.get(day, 0) + 1
+        url = e["url"]
+        if url in seen or url in used_urls:
+            continue
+        used_urls.add(url)
+        selected.append(make_item(source, e))
+    return selected
+
+
+def collect_all(sources, seen, now, recent_days=RECENT_DAYS, backfill=False):
+    """全情報源を取得する。1つが失敗しても止めずに次へ進む
+
+    recent_days: 公開日がこの日数より古い記事は採用しない
+    backfill   : True なら、さかのぼり用の選び方(日ごとに limit 件)で、recent_days 日分を集める
+    """
     items = []
     used_urls = set()
     counts = {}
@@ -269,7 +579,10 @@ def collect_all(sources, seen, now):
             log(f"[失敗] {source['name']}: {type(e).__name__}: {e}")
             counts[source["name"]] = 0
             continue
-        picked = select_new_entries(source, entries, seen, used_urls, now)
+        if backfill:
+            picked = select_backfill_entries(source, entries, seen, used_urls, now, recent_days)
+        else:
+            picked = select_new_entries(source, entries, seen, used_urls, now, recent_days)
         counts[source["name"]] = len(picked)
         log(f"[取得] {source['name']}: {len(entries)} 件中 {len(picked)} 件を採用")
         items.extend(picked)
@@ -376,7 +689,7 @@ DIGEST_SCHEMA = {
 
 ITEMS_PROMPT = """あなたは AI ニュースを日本語で紹介する編集者です。
 読者は「AI を学び始めて2週間」の初心者です。
-下の JSON は今日集めた記事の一覧です(id・タイトル・説明文・情報源)。
+下の JSON は集めた記事の一覧です(id・タイトル・説明文・情報源・情報源の種類)。
 すべての記事について、次の項目を作ってください。id は入力の値をそのまま使ってください。
 - title_ja: 日本語のタイトル(元が日本語ならそのままでよい)
 - summary_ja: 日本語の要約を2〜3文で
@@ -385,6 +698,8 @@ ITEMS_PROMPT = """あなたは AI ニュースを日本語で紹介する編集�
 - importance: 1〜3(3 = 多くの人に影響する大きなニュース、1 = 細かい話題)
 - unverified: 噂・リーク・未確認の情報なら true、公式発表や確かな事実なら false
 説明文が短い・空の記事は、タイトルから分かる範囲で書き、推測で事実を足さないでください。
+source_type が "x" の記事は、X(旧 Twitter)上の投稿をまとめた話題です。
+個人の意見や未確認の情報を含むので unverified は true にし、要約では「X で話題」であることが分かるように書いてください。
 
 記事一覧:
 {articles}
@@ -392,10 +707,10 @@ ITEMS_PROMPT = """あなたは AI ニュースを日本語で紹介する編集�
 
 DIGEST_PROMPT = """あなたは AI ニュースを日本語で紹介する編集者です。
 読者は「AI を学び始めて2週間」の初心者です。
-下は今日集めた AI ニュースの一覧です。これをもとに、次の3つを作ってください。
-- digest: 今日のまとめ。改行で区切って5行程度。特に大事な話題から順に、やさしい言葉で
-- tips: 今日の記事に関係する AI の豆知識・用語解説を3つ(term = 用語、explanation = 初心者向けの説明)
-- prompts: 今日からすぐ使えるおすすめプロンプトを3つ(title = 用途、prompt = そのまま貼れるプロンプト本文、explanation = なぜうまくいくのか)
+下は{day}の AI ニュースの一覧です。これをもとに、次の3つを作ってください。
+- digest: {day}のまとめ。改行で区切って5行程度。特に大事な話題から順に、やさしい言葉で
+- tips: {day}の記事に関係する AI の豆知識・用語解説を3つ(term = 用語、explanation = 初心者向けの説明)
+- prompts: すぐ使えるおすすめプロンプトを3つ(title = 用途、prompt = そのまま貼れるプロンプト本文、explanation = なぜうまくいくのか)
 
 記事一覧:
 {articles}
@@ -431,12 +746,43 @@ def is_daily_limit(error):
     return "PerDay" in text or "per day" in text.lower()
 
 
+class AiBudget:
+    """Gemini を呼んでよい回数の上限を数える係。
+
+    さかのぼり収集では記事が多く、無料枠の1日の回数制限を使い切ってしまうおそれがあるので、
+    1回の実行で実際に API へ送るリクエスト(再試行も1回と数える)の数に上限を設ける。
+    """
+
+    def __init__(self, max_calls):
+        self.max_calls = max_calls
+        self.used = 0
+        self.warned = False  # 「上限に達した」のログを1回だけ出すための目印
+
+    def exhausted(self):
+        return self.used >= self.max_calls
+
+    def take(self):
+        """1回ぶん使う。上限に達していたら False を返す(呼び出してはいけない)"""
+        if self.exhausted():
+            if not self.warned:
+                log(f"[AI] 呼び出し回数の上限({self.max_calls} 回)に達しました。残りは AI なしで保存します")
+                self.warned = True
+            return False
+        self.used += 1
+        return True
+
+
+def budget_exhausted(budget):
+    """回数の上限が設定されていて、使い切っているかどうか"""
+    return budget is not None and budget.exhausted()
+
+
 def all_models_failed(failed, models=MODELS):
     """すべてのモデルが「使えない」と記録されたかどうか"""
     return failed is not None and all(m in failed for m in models)
 
 
-def call_gemini(client, prompt, schema, models=MODELS, sleep=time.sleep, failed=None):
+def call_gemini(client, prompt, schema, models=MODELS, sleep=time.sleep, failed=None, budget=None):
     """Gemini に1回質問して、返ってきた JSON を dict で返す。
 
     - 429 などの一時的なエラーは、AI_RETRY_WAIT 秒待って同じモデルで再試行する
@@ -446,6 +792,7 @@ def call_gemini(client, prompt, schema, models=MODELS, sleep=time.sleep, failed=
 
     failed: 使えなかったモデル名を入れておく集合(set)。複数回の呼び出しで同じ集合を渡すと、
             一度失敗したモデルを2回目以降は飛ばすので、無駄な待ち時間とリクエストを減らせる。
+    budget: AiBudget(省略可)。リクエストを送る前に1回ぶん使い、上限に達していたら None を返す。
     """
     if failed is None:
         failed = set()
@@ -454,6 +801,8 @@ def call_gemini(client, prompt, schema, models=MODELS, sleep=time.sleep, failed=
         if model in failed:
             continue  # 前の呼び出しで使えなかったモデルは試さない
         for attempt in range(AI_RETRIES + 1):
+            if budget is not None and not budget.take():
+                return None  # 回数の上限に達したので、これ以上は送らない
             try:
                 res = client.models.generate_content(model=model, contents=prompt, config=config)
                 return json.loads(res.text)
@@ -506,8 +855,8 @@ def apply_ai_items(items, ai_result):
         except (TypeError, ValueError):
             importance = 1
         item["importance"] = min(3, max(1, importance))  # 1〜3 の範囲に収める
-        # community の記事は、AI が「確かな情報」と判定しても未確認のままにする
-        item["unverified"] = bool(r.get("unverified")) or item["source_type"] == "community"
+        # community・x の記事は、AI が「確かな情報」と判定しても未確認のままにする
+        item["unverified"] = bool(r.get("unverified")) or item["source_type"] in ALWAYS_UNVERIFIED
         applied += 1
     return applied
 
@@ -539,11 +888,12 @@ def as_text(value):
     return value.strip() if isinstance(value, str) else ""
 
 
-def enrich_items(client, items, sleep=time.sleep, failed=None):
+def enrich_items(client, items, sleep=time.sleep, failed=None, budget=None):
     """新着記事を AI_BATCH_SIZE 件ずつ Gemini に送り、要約などを書き込む。
 
     1件でも反映できたら True を返す。
     failed: call_gemini と共有する「使えなかったモデル」の集合。
+    budget: AiBudget(省略可)。上限に達したら、残りのバッチは送らない。
     """
     if failed is None:
         failed = set()
@@ -553,12 +903,15 @@ def enrich_items(client, items, sleep=time.sleep, failed=None):
             # 全モデルが使えないとわかったら、残りのバッチは送らない(待ち時間とリクエストの無駄を防ぐ)
             log("[AI] 使えるモデルが残っていないので、残りの記事は AI なしにします")
             break
+        if budget_exhausted(budget):
+            log(f"[AI] 回数の上限に達したので、{start + 1} 件目以降は AI なしにします")
+            break
         batch = items[start:start + AI_BATCH_SIZE]
         if start > 0:
             sleep(AI_INTERVAL)  # 続けて送ると回数制限に当たりやすいので、少し間をあける
         articles = [
             {"id": it["id"], "title": it["title"], "description": it.get("_description", ""),
-             "source": it["source"]}
+             "source": it["source"], "source_type": it["source_type"]}
             for it in batch
         ]
         prompt = ITEMS_PROMPT.format(
@@ -566,20 +919,26 @@ def enrich_items(client, items, sleep=time.sleep, failed=None):
             articles=json.dumps(articles, ensure_ascii=False, indent=1),
         )
         log(f"[AI] 記事 {start + 1}〜{start + len(batch)} 件目を要約中…")
-        result = call_gemini(client, prompt, ITEMS_SCHEMA, sleep=sleep, failed=failed)
+        result = call_gemini(client, prompt, ITEMS_SCHEMA, sleep=sleep, failed=failed, budget=budget)
         applied = apply_ai_items(batch, result)
         log(f"[AI] {applied}/{len(batch)} 件に反映しました")
         any_applied = any_applied or applied > 0
     return any_applied
 
 
-def make_digest(client, items, sleep=time.sleep, failed=None):
+def make_digest(client, items, sleep=time.sleep, failed=None, budget=None, label="今日"):
     """その日の記事全体から、まとめ・豆知識・おすすめプロンプトを作る。失敗したら None
 
     failed: call_gemini と共有する「使えなかったモデル」の集合。
+    budget: AiBudget(省略可)。上限に達していたら呼ばずに None を返す。
+    label : プロンプトとログに入れる日付の言い方。今日は「今日」、さかのぼりの過去の日は
+            「この日(2026-12-01)」のようにして、過去の日のまとめでも文章が自然になるようにする
     """
     if all_models_failed(failed):
         log("[AI] 使えるモデルが残っていないので、まとめは AI なしにします")
+        return None
+    if budget_exhausted(budget):
+        log(f"[AI] 回数の上限に達したので、{label}のまとめは AI なしにします")
         return None
     # 既存のファイルから読んだ記事は形が崩れている可能性もあるので、dict だけを使う
     items = [it for it in items if isinstance(it, dict)]
@@ -595,9 +954,9 @@ def make_digest(client, items, sleep=time.sleep, failed=None):
         title = as_text(it.get("title_ja")) or as_text(it.get("title"))
         summary = as_text(it.get("summary_ja")) or as_text(it.get("_description"))[:200]
         lines.append(f"- [{it.get('category', 'その他')}/重要度{importance_of(it)}] {title}: {summary}")
-    log("[AI] 今日のまとめを作成中…")
-    result = call_gemini(client, DIGEST_PROMPT.format(articles="\n".join(lines)), DIGEST_SCHEMA,
-                         sleep=sleep, failed=failed)
+    log(f"[AI] {label}のまとめを作成中…")
+    result = call_gemini(client, DIGEST_PROMPT.format(day=label, articles="\n".join(lines)), DIGEST_SCHEMA,
+                         sleep=sleep, failed=failed, budget=budget)
     return apply_ai_digest(result)
 
 
@@ -618,9 +977,11 @@ def make_client():
 # 出力
 # ---------------------------------------------------------------------------
 
-def fallback_digest(count):
-    """AI を使わない・失敗したときのまとめ文"""
-    return f"今日集めた記事は {count} 件です。"
+def fallback_digest(count, is_today=True):
+    """AI を使わない・失敗したときのまとめ文(さかのぼりで作った過去の日は言い方を変える)"""
+    if is_today:
+        return f"今日集めた記事は {count} 件です。"
+    return f"この日の記事は {count} 件です。"
 
 
 def strip_private(item):
@@ -646,7 +1007,7 @@ def merge_day(existing, new_items, ai_digest, ai_items_used, date_str, now):
     elif old_ai_digest:
         digest, tips, prompts = data["digest"], data.get("tips", []), data.get("prompts", [])
     else:
-        digest, tips, prompts = fallback_digest(len(merged)), [], []
+        digest, tips, prompts = fallback_digest(len(merged), date_str == now.date().isoformat()), [], []
 
     return {
         "date": date_str,
@@ -698,12 +1059,168 @@ def run_ai(client, items, existing, sleep=time.sleep):
     return ai_items_used, ai_digest
 
 
+# ---------------------------------------------------------------------------
+# さかのぼり収集(--backfill)
+# ---------------------------------------------------------------------------
+
+def add_google_news_when(url, days):
+    """Google ニュースの検索 RSS の q に " when:14d" のような期間指定を足す。
+
+    通常の検索 RSS は新しい記事が中心なので、過去 days 日分が取れるように期間を指定する。
+    (空白は、取得するときに encode_url で %20 に変換される)
+    """
+    return re.sub(r"([?&]q=)([^&#]*)", lambda m: f"{m.group(1)}{m.group(2)} when:{days}d", url, count=1)
+
+
+def backfill_sources(sources, days):
+    """さかのぼり用に、情報源の一覧をコピーして Google ニュースの URL に期間を足す(元の SOURCES は変えない)
+
+    件数の枠は select_backfill_entries が「日ごとに limit 件」で決めるので、limit は変えない。
+    """
+    result = []
+    for source in sources:
+        s = dict(source)
+        if "news.google.com/rss/search" in s["url"]:
+            s["url"] = add_google_news_when(s["url"], days)
+        result.append(s)
+    return result
+
+
+def item_date(item, today):
+    """記事を入れる日付を決める(公開日を JST にした日付。公開日がない・未来の日付なら今日)"""
+    dt = iso_to_jst(item.get("published"))
+    if dt is None:
+        return today
+    return min(dt.date(), today)
+
+
+def group_by_date(items, today):
+    """記事を「入れる日付("YYYY-MM-DD")→ 記事のリスト」の dict に振り分ける"""
+    groups = {}
+    for it in items:
+        groups.setdefault(item_date(it, today).isoformat(), []).append(it)
+    return groups
+
+
+def cap_items(items, today, max_items=BACKFILL_MAX_ITEMS):
+    """記事が max_items 件を超えたら、古い日の記事から削って max_items 件にする。
+
+    戻り値: (残した記事のリスト, 削った件数)。同じ日の中では、元の順番(情報源の順)を保つ。
+    """
+    if len(items) <= max_items:
+        return items, 0
+    # 日付の新しい順に並べ替える(sort は安定なので、同じ日の中の順番は変わらない)
+    ordered = sorted(items, key=lambda it: item_date(it, today), reverse=True)
+    return ordered[:max_items], len(items) - max_items
+
+
+def existing_items(existing):
+    """その日の既存ファイルの items を、形が崩れていても安全にリストで返す"""
+    old = existing.get("items") if isinstance(existing, dict) else None
+    return old if isinstance(old, list) else []
+
+
+def run_ai_backfill(client, groups, existing_by_date, today_str, sleep=time.sleep,
+                    max_calls=BACKFILL_AI_MAX_CALLS):
+    """さかのぼり収集の AI 処理。
+
+    1. 全部の記事を(新しい日から順に)AI_BATCH_SIZE 件ずつ要約する
+    2. まとめ・豆知識・プロンプトは、記事が BACKFILL_DIGEST_MIN_ITEMS 件以上ある日だけ作る
+       (今日のファイルは通常の実行と同じく、件数にかかわらず作る)
+    Gemini を呼ぶ回数は max_calls 回まで。超えたら残りは AI なしにする。
+
+    戻り値: (日付 → 記事に AI の結果を反映できたか, 日付 → まとめの dict)
+    """
+    budget = AiBudget(max_calls)
+    failed = set()
+    dates = sorted(groups, reverse=True)  # 新しい日(画面で最初に見る日)から先に AI を使う
+    used_by_date = {d: False for d in dates}
+    digests = {}
+    log(f"[AI] さかのぼり収集: Gemini の呼び出しは最大 {max_calls} 回までにします")
+    try:
+        all_items = [it for d in dates for it in groups[d]]
+        enrich_items(client, all_items, sleep=sleep, failed=failed, budget=budget)
+        for d in dates:
+            used_by_date[d] = any(it.get("title_ja") or it.get("summary_ja") for it in groups[d])
+        for d in dates:
+            day_items = existing_items(existing_by_date.get(d)) + groups[d]
+            if d != today_str and len(day_items) < BACKFILL_DIGEST_MIN_ITEMS:
+                log(f"[AI] {d} は記事が {len(day_items)} 件なので、まとめは作りません")
+                continue
+            if budget.exhausted() or all_models_failed(failed):
+                log("[AI] これ以上 AI を使えないので、残りの日のまとめは AI なしにします")
+                break
+            sleep(AI_INTERVAL)
+            digests[d] = make_digest(client, day_items, sleep=sleep, failed=failed,
+                                     budget=budget, label="今日" if d == today_str else f"この日({d})")
+    except Exception as e:
+        log(f"[AI] 予期しないエラー({type(e).__name__})。AI なしの結果で続けます")
+    log(f"[AI] Gemini を呼んだ回数: {budget.used} 回(上限 {max_calls} 回)")
+    return used_by_date, digests
+
+
+def run_backfill(args, now, raw_seen, seen, sleep=time.sleep):
+    """過去 args.backfill 日分の記事を集め、公開日ごとの JSON ファイルに振り分けて保存する"""
+    days = args.backfill
+    today = now.date()
+    today_str = today.isoformat()
+    log(f"さかのぼり収集: 過去 {days} 日分(情報源ごと・公開日ごとに limit 件まで。合計の上限 {BACKFILL_MAX_ITEMS} 件)")
+
+    # 1. 全情報源から集める(公開日が days 日以内のもの。日ごとに limit 件まで)
+    items, counts = collect_all(backfill_sources(SOURCES, days), seen, now, recent_days=days, backfill=True)
+    log(f"新着: {len(items)} 件")
+    items, dropped = cap_items(items, today)
+    if dropped:
+        log(f"合計の上限 {BACKFILL_MAX_ITEMS} 件を超えたので、古い日の記事を {dropped} 件削りました(削った記事は採用済みにしません)")
+
+    # 2. 公開日(JST)ごとに振り分ける
+    groups = group_by_date(items, today)
+    for d in sorted(groups, reverse=True):
+        log(f"  {d}: {len(groups[d])} 件")
+    paths = {d: os.path.join(args.out, f"{d}.json") for d in groups}
+    existing_by_date = {d: load_json(paths[d], None) for d in groups}
+
+    # 3. AI で要約など
+    used_by_date, digests = {}, {}
+    client = None if args.no_ai else make_client()
+    if client is None:
+        log("[AI] 使いません(--no-ai が指定されたか、GEMINI_API_KEY がありません)")
+    elif items:
+        used_by_date, digests = run_ai_backfill(client, groups, existing_by_date, today_str, sleep=sleep)
+    else:
+        log("[AI] 新着がないので呼び出しません")
+
+    # 4. 日付ごとに保存する(記事が増えた日のファイルだけ書き換える。既存の記事とは URL で重複を除く)
+    index_path = os.path.join(args.out, "index.json")
+    for d in sorted(groups):
+        data = merge_day(existing_by_date[d], groups[d], digests.get(d), used_by_date.get(d, False), d, now)
+        save_json(paths[d], data)
+        update_index(index_path, d)
+        log(f"保存しました: {paths[d]}(合計 {len(data['items'])} 件)")
+
+    # 5. 採用した URL を記録する(通常の実行と同じく、記録する日付は実行した日)
+    for it in items:
+        seen[it["url"]] = today_str
+    if seen != raw_seen:
+        save_json(args.state, seen)
+
+    for name, n in counts.items():
+        log(f"  {name}: {n} 件")
+    return 0
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="AI ニュースを集めて docs/data に JSON で保存します")
     p.add_argument("--no-ai", action="store_true", help="GEMINI_API_KEY があっても AI を使わない")
     p.add_argument("--out", default=DEFAULT_OUT, help="出力先のフォルダ(既定: docs/data)")
     p.add_argument("--state", default=DEFAULT_STATE, help="seen.json の場所(既定: state/seen.json)")
-    return p.parse_args(argv)
+    p.add_argument("--backfill", type=int, default=None, metavar="日数",
+                   help=f"過去この日数分をさかのぼって集める(1〜{BACKFILL_MAX_DAYS})")
+    args = p.parse_args(argv)
+    # 指定されたときだけ範囲を確かめる(0 や負の数もエラーにする。省略時は None = 通常の実行)
+    if args.backfill is not None and not 1 <= args.backfill <= BACKFILL_MAX_DAYS:
+        p.error(f"--backfill は 1〜{BACKFILL_MAX_DAYS} の日数で指定してください")
+    return args
 
 
 def main(argv=None):
@@ -724,6 +1241,10 @@ def main(argv=None):
     if not isinstance(raw_seen, dict):
         raw_seen = {}
     seen = prune_seen(raw_seen, today)
+
+    # さかのぼり収集のときは、別の流れ(公開日ごとのファイルに振り分ける)で処理する
+    if args.backfill is not None:
+        return run_backfill(args, now, raw_seen, seen)
 
     # 2. 全情報源から新着を集める
     items, counts = collect_all(SOURCES, seen, now)
